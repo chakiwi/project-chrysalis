@@ -1,0 +1,261 @@
+{
+  "arena": {
+    "size": 30,
+    "tileDivisions": 15,
+    "fenceHeight": 1.15
+  },
+  "dynamicProps": [
+    {
+      "id": "carton_box_01",
+      "name": "Thùng Carton Tiếp Tế A-12",
+      "category": "dynamic_carry",
+      "shape": "carton_box",
+      "description": "Thùng giấy dày đóng băng keo nâu, bên trong chèn xốp chống ẩm.",
+      "color": "#a9825a",
+      "accentColor": "#6e4f32",
+      "dimensions": [0.58, 0.44, 0.52],
+      "mass": 2.4,
+      "initialPosition": [-3.2, 0.45, -2.4],
+      "initialRotation": [0, 0.25, 0]
+    },
+    {
+      "id": "carton_box_02",
+      "name": "Thùng Carton Kho Tạp Hóa B-04",
+      "category": "dynamic_carry",
+      "shape": "carton_box",
+      "description": "Thùng hàng khô in dấu kiểm dịch Quận Bạch Dương.",
+      "color": "#9b7650",
+      "accentColor": "#59412a",
+      "dimensions": [0.5, 0.38, 0.46],
+      "mass": 1.9,
+      "initialPosition": [-3.15, 0.98, -2.38],
+      "initialRotation": [0, -0.18, 0]
+    },
+    {
+      "id": "water_jug_5l",
+      "name": "Bình Nước Sinh Hoạt 5L",
+      "category": "dynamic_carry",
+      "shape": "water_jug",
+      "description": "Can nhựa HDPE mờ có quai xách, còn khoảng hai phần ba nước.",
+      "color": "#6f93a6",
+      "accentColor": "#285570",
+      "dimensions": [0.28, 0.44, 0.28],
+      "mass": 3.2,
+      "initialPosition": [-2.25, 0.4, -2.1],
+      "initialRotation": [0, 0.4, 0]
+    },
+    {
+      "id": "steel_crowbar",
+      "name": "Xà Beng Thép Cậy Cửa",
+      "category": "dynamic_carry",
+      "shape": "crowbar",
+      "description": "Thanh thép đặc sơn đỏ tróc sơn ở hai đầu, đầm tay và chắc chắn.",
+      "color": "#8f342e",
+      "accentColor": "#525860",
+      "dimensions": [0.14, 0.76, 0.08],
+      "mass": 2.8,
+      "initialPosition": [-1.55, 0.55, -2.35],
+      "initialRotation": [0, 0.3, 1.35]
+    }
+  ],
+  "storableItems": [
+    {
+      "id": "can_beans_01",
+      "name": "Đậu Hầm Đóng Hộp",
+      "category": "storable_food",
+      "shape": "tin_can",
+      "description": "Hộp thiếc 400g còn nguyên nắp giật.",
+      "color": "#b55239",
+      "accentColor": "#d9c7a3",
+      "dimensions": [0.16, 0.2, 0.16],
+      "initialPosition": [0, 0, 0],
+      "initialSlotId": "slot_mid_left",
+      "iconLabel": "ĐẬU"
+    },
+    {
+      "id": "can_sardine_02",
+      "name": "Cá Mòi Sốt Cà",
+      "category": "storable_food",
+      "shape": "tin_can",
+      "description": "Đồ hộp dự trữ dài hạn phát theo phiếu khu phố.",
+      "color": "#3d6b7d",
+      "accentColor": "#e0cfab",
+      "dimensions": [0.16, 0.2, 0.16],
+      "initialPosition": [0, 0, 0],
+      "initialSlotId": "slot_mid_center",
+      "iconLabel": "CÁ"
+    },
+    {
+      "id": "can_meat_03",
+      "name": "Thịt Nguội Hộp Thiếc",
+      "category": "storable_food",
+      "shape": "tin_can",
+      "description": "Hộp thịt muối giàu năng lượng cho ca trực đêm.",
+      "color": "#7d5c3d",
+      "accentColor": "#d8c39e",
+      "dimensions": [0.16, 0.2, 0.16],
+      "initialPosition": [0, 0, 0],
+      "initialSlotId": "slot_top_right",
+      "iconLabel": "THỊT"
+    },
+    {
+      "id": "can_milk_drawer",
+      "name": "Sữa Đặc Khu Cách Ly",
+      "category": "storable_food",
+      "shape": "tin_can",
+      "description": "Hộp sữa đặc cất kỹ trong ngăn kéo tủ gỗ.",
+      "color": "#4f7a5a",
+      "accentColor": "#ebe2c8",
+      "dimensions": [0.15, 0.18, 0.15],
+      "initialPosition": [0, 0, 0],
+      "insideDrawer": true,
+      "iconLabel": "SỮA"
+    }
+  ],
+  "fixtures": {
+    "shelf": {
+      "id": "iron_shelf_01",
+      "name": "Kệ Sắt Kho 3 Tầng",
+      "category": "static_fixture",
+      "shape": "iron_shelf",
+      "description": "Kệ sắt V-lỗ sơn tĩnh điện xám chì dùng trữ hàng tạp hóa.",
+      "color": "#464d54",
+      "accentColor": "#636c75",
+      "dimensions": [1.8, 1.85, 0.6],
+      "initialPosition": [0.2, 0, -3.6],
+      "slots": [
+        { "id": "slot_low_left", "label": "Tầng 1 - Trái", "localOffset": [-0.52, 0.45, 0.04] },
+        { "id": "slot_low_center", "label": "Tầng 1 - Giữa", "localOffset": [0.0, 0.45, 0.04] },
+        { "id": "slot_low_right", "label": "Tầng 1 - Phải", "localOffset": [0.52, 0.45, 0.04] },
+        { "id": "slot_mid_left", "label": "Tầng 2 - Trái", "localOffset": [-0.52, 0.99, 0.04] },
+        { "id": "slot_mid_center", "label": "Tầng 2 - Giữa", "localOffset": [0.0, 0.99, 0.04] },
+        { "id": "slot_mid_right", "label": "Tầng 2 - Phải", "localOffset": [0.52, 0.99, 0.04] },
+        { "id": "slot_top_left", "label": "Tầng 3 - Trái", "localOffset": [-0.52, 1.53, 0.04] },
+        { "id": "slot_top_center", "label": "Tầng 3 - Giữa", "localOffset": [0.0, 1.53, 0.04] },
+        { "id": "slot_top_right", "label": "Tầng 3 - Phải", "localOffset": [0.52, 1.53, 0.04] }
+      ]
+    },
+    "door": {
+      "id": "test_door_frame_01",
+      "name": "Cửa Gỗ Kho Phụ",
+      "category": "static_fixture",
+      "shape": "wooden_door",
+      "description": "Khung cửa đơn có bản lề sắt và tay nắm gạt truyền thống.",
+      "color": "#6e523d",
+      "accentColor": "#3b3f45",
+      "dimensions": [1.1, 2.2, 0.12],
+      "initialPosition": [3.5, 0, -2.5]
+    },
+    "cabinet": {
+      "id": "drawer_cabinet_01",
+      "name": "Tủ Gỗ Ngăn Kéo Quầy Thu Ngân",
+      "category": "static_fixture",
+      "shape": "drawer_cabinet",
+      "description": "Tủ gỗ lì có ngăn kéo trượt chứa vật tư cá nhân.",
+      "color": "#665140",
+      "accentColor": "#bfa67a",
+      "dimensions": [0.92, 0.92, 0.62],
+      "initialPosition": [2.2, 0, -3.5]
+    },
+    "inspectionTablePosition": [-2.6, 0, 2.2]
+  },
+  "cluesAndDevices": [
+    {
+      "id": "clue_bottle_k00",
+      "name": "Chai Nước Đóng Chai — Nhãn Lô K-00",
+      "category": "clue_inspect",
+      "shape": "clue_bottle",
+      "description": "Chai nước phát riêng cho hộ dân Khu phố 4 trước ngày phong tỏa.",
+      "color": "#6a959e",
+      "accentColor": "#c95b42",
+      "dimensions": [0.13, 0.34, 0.13],
+      "initialPosition": [-3.15, 0.84, 2.15],
+      "clue": {
+        "batchCode": "LÔ K-00 (MẪU ĐỐI CHỨNG ĐẶC BIỆT)",
+        "subtitle": "Nhà máy Nước Bạch Dương — Tuyến Cấp 4B",
+        "manufactureDate": "14/10 — 02:15 SÁNG (Ngoài giờ vận hành)",
+        "sealColor": "Nắp niêm phong ĐỎ CAM — Mã vạch nội bộ bị gạch chéo",
+        "observationNotes": [
+          "Đáy chai có cặn kết tủa ánh bạc rất mịn khi nghiêng dưới đèn.",
+          "Dòng chữ in kim mờ ở mép nhãn: 'KHÔNG PHÂN PHỐI NGOÀI VÀNH ĐAI KÉN'.",
+          "Mùi hơi ngọt nhẹ như thuốc an thần pha loãng chứ không không mùi như nước lọc thường."
+        ],
+        "anomalyWarning": "Mâu thuẫn: Phiếu giao hàng ghi Lô K-01 trở đi, nhưng thùng dưới gầm quầy lại toàn bộ là Lô K-00."
+      }
+    },
+    {
+      "id": "clue_bottle_k09",
+      "name": "Chai Nước Đóng Chai — Nhãn Lô K-09",
+      "category": "clue_inspect",
+      "shape": "clue_bottle",
+      "description": "Chai nước thương mại thông thường bày trên kệ ngoài.",
+      "color": "#74a4bd",
+      "accentColor": "#2d749c",
+      "dimensions": [0.13, 0.34, 0.13],
+      "initialPosition": [-2.82, 0.84, 2.15],
+      "clue": {
+        "batchCode": "LÔ K-09 (THƯƠNG MẠI TIÊU CHUẨN)",
+        "subtitle": "Nhà máy Nước Bạch Dương — Dây chuyền Dân Sinh",
+        "manufactureDate": "22/10 — 10:30 SÁNG",
+        "sealColor": "Nắp niêm phong XANH DƯƠNG — Tem kiểm định đầy đủ",
+        "observationNotes": [
+          "Nước trong suốt hoàn toàn, không có lớp cặn lắng dưới đáy chai.",
+          "Mã QR và số đăng ký vệ sinh trùng khớp với hóa đơn nhập kho tháng trước.",
+          "Trọng lượng tịnh nhẹ hơn chai Lô K-00 khoảng 18 gram dù cùng dung tích 500ml."
+        ],
+        "anomalyWarning": "So sánh trực tiếp với Lô K-00: Cùng vỏ chai nhưng Lô K-00 bị đóng nắp ở một dây chuyền ngầm khác."
+      }
+    },
+    {
+      "id": "old_analog_radio",
+      "name": "Máy Radio Bán Dẫn National Cũ",
+      "category": "device_radio",
+      "shape": "radio_set",
+      "description": "Radio thu sóng FM giải tần 88–108 MHz có ăng-ten rút và đèn báo sóng vàng.",
+      "color": "#453930",
+      "accentColor": "#d9a441",
+      "dimensions": [0.42, 0.25, 0.18],
+      "initialPosition": [-2.1, 0.84, 2.18]
+    },
+    {
+      "id": "standing_tube_lamp",
+      "name": "Đèn Tuýp Đứng Bàn Kiểm Chứng",
+      "category": "device_lamp",
+      "shape": "standing_lamp",
+      "description": "Đèn đứng khung sắt bóng huỳnh quang vàng ấm, công tắc bấm cơ học.",
+      "color": "#3d434a",
+      "accentColor": "#ffd180",
+      "dimensions": [0.36, 1.58, 0.36],
+      "initialPosition": [-1.25, 0, 2.2]
+    }
+  ],
+  "radioConfig": {
+    "minFreq": 88.0,
+    "maxFreq": 108.0,
+    "defaultFreq": 91.2,
+    "targetFreq": 94.5,
+    "stations": [
+      {
+        "frequency": 90.0,
+        "tolerance": 0.35,
+        "title": "Đài Phát Thanh Giao Thông (Nhiễu Lặp)",
+        "transcript": "...[rè rè]... Mọi phương tiện không di chuyển qua Ngã tư Bạch Dương sau 21h00 do sự cố rò rỉ khí... [băng phát lặp lại tự động]...",
+        "signalType": "emergency"
+      },
+      {
+        "frequency": 94.5,
+        "tolerance": 0.3,
+        "title": "Tần Số Nội Bộ Chú Lâm — 94.5 MHz",
+        "transcript": "«...Ai còn thức trong Khu phố 4 nghe rõ không? Đừng uống mấy chai nắp đỏ Lô K-00 phát miễn phí chiều qua! Nhắc lại: kiểm tra đáy chai dưới ánh đèn vàng trước khi mở nắp... Đứa nào nghe thấy thì gõ 3 tiếng lên ống nước!...»",
+        "signalType": "mystery"
+      },
+      {
+        "frequency": 103.4,
+        "tolerance": 0.35,
+        "title": "Trạm Đếm Số Vành Đai 04",
+        "transcript": "...04 ... 19 ... 00 ... 94 ... 5 ... [tín hiệu xung nhịp đều đặn từ phía Trạm Biến Áp]...",
+        "signalType": "numbers"
+      }
+    ]
+  }
+}

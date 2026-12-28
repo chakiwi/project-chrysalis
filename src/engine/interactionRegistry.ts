@@ -1,11 +1,9 @@
 import * as THREE from 'three';
-import { InteractionTarget } from '../types/game';
+import { CameraMode, InteractionTarget } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
+import { useSceneLootStore } from '../store/useSceneLootStore';
 import { playSoftClick } from './soundFx';
 
-/**
- * Shared 60fps runtime vectors updated inside useFrame without triggering React re-renders.
- */
 export const playerRuntime = {
   position: new THREE.Vector3(0, 0.9, 5.2),
   forward: new THREE.Vector3(0, 0, -1),
@@ -17,9 +15,6 @@ export const playerRuntime = {
   interactablesRoot: null as THREE.Group | null,
 };
 
-/**
- * Leo ngược cây Object3D để tìm metadata userData.interactTarget
- */
 export function resolveInteractTarget(obj: THREE.Object3D | null): InteractionTarget | null {
   let curr: THREE.Object3D | null = obj;
   while (curr) {
@@ -31,11 +26,76 @@ export function resolveInteractTarget(obj: THREE.Object3D | null): InteractionTa
   return null;
 }
 
+const fanOrigin = new THREE.Vector3();
+const fanDir = new THREE.Vector3();
+const playerRefPt = new THREE.Vector3();
+const FAN_HEIGHTS = [1.26, 0.92, 0.42, 1.62];
+const FAN_YAW_OFFSETS = [0, -0.2, 0.2];
+
 /**
- * Thực thi hành động khi người chơi nhấn phím [E] vào mục tiêu đang ngắm
+ * Quét mục tiêu tương tác cho cả FPS (tâm màn hình) và 3/4 (tia chuột + chùm tia đa độ cao trước mặt nhân vật).
  */
+export function scanInteractableTarget(
+  raycaster: THREE.Raycaster,
+  camera: THREE.PerspectiveCamera,
+  cameraMode: CameraMode,
+  mouseNdc: THREE.Vector2,
+  playerPos: { x: number; y: number; z: number },
+  heldDynamicId: string | null
+): InteractionTarget | null {
+  const root = playerRuntime.interactablesRoot;
+  if (!root) return null;
+  const targets = root.children;
+  playerRefPt.set(playerPos.x, playerPos.y + 1.05, playerPos.z);
+
+  if (cameraMode === 'fps') {
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    raycaster.far = 3.15;
+  } else {
+    raycaster.setFromCamera(mouseNdc, camera);
+    raycaster.far = 20;
+  }
+
+  const primaryHits = raycaster.intersectObjects(targets, true);
+  for (const hit of primaryHits) {
+    const candidate = resolveInteractTarget(hit.object);
+    if (!candidate || (candidate.kind === 'pickup_dynamic' && candidate.id === heldDynamicId)) {
+      continue;
+    }
+    const maxDist = cameraMode === 'fps' ? 3.2 : 3.65;
+    if (hit.point.distanceTo(playerRefPt) <= maxDist) {
+      return candidate;
+    }
+  }
+
+  // Fallback thông minh cho góc nhìn 3/4: quét chùm tia đa độ cao (từ gầm quầy 0.4m tới công tắc tường 1.3m & kệ cao 1.6m)
+  if (cameraMode === 'low_angle') {
+    raycaster.far = 2.45;
+    for (const hOffset of FAN_HEIGHTS) {
+      fanOrigin.set(playerPos.x, playerPos.y + hOffset, playerPos.z);
+      for (const yawDelta of FAN_YAW_OFFSETS) {
+        fanDir
+          .copy(playerRuntime.forward)
+          .applyAxisAngle(THREE.Object3D.DEFAULT_UP, yawDelta)
+          .normalize();
+        raycaster.set(fanOrigin, fanDir);
+        const hits = raycaster.intersectObjects(targets, true);
+        for (const hit of hits) {
+          const candidate = resolveInteractTarget(hit.object);
+          if (candidate && candidate.id !== heldDynamicId) {
+            return candidate;
+          }
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 export function executeInteraction(target: InteractionTarget | null): void {
   const store = useGameStore.getState();
+  const sceneStore = useSceneLootStore.getState();
 
   if (store.heldDynamicId && (!target || target.kind === 'pickup_dynamic')) {
     playSoftClick(300, 0.06);
@@ -53,42 +113,60 @@ export function executeInteraction(target: InteractionTarget | null): void {
         store.setHoveredTarget(null);
       }
       break;
-
     case 'pickup_hotbar':
       playSoftClick(540, 0.06);
       store.pickupStorableToHotbar(target.id);
       break;
-
     case 'shelf_slot':
       if (target.payload?.slotId) {
         const ok = store.placeSelectedOnShelf(target.payload.slotId);
         playSoftClick(ok ? 500 : 210, 0.06);
       }
       break;
-
     case 'toggle_door':
       playSoftClick(store.doorOpen ? 260 : 340, 0.08);
       store.toggleDoor();
       break;
-
     case 'toggle_drawer':
       playSoftClick(store.drawerOpen ? 290 : 380, 0.07);
       store.toggleDrawer();
       break;
-
     case 'inspect_clue':
       playSoftClick(600, 0.05);
       store.openInspect(target.id);
       break;
-
     case 'open_radio':
       playSoftClick(520, 0.06);
       store.openRadio();
       break;
-
     case 'toggle_lamp':
       playSoftClick(720, 0.04);
       store.toggleDeskLamp();
+      break;
+    case 'pickup_catalog_loot':
+      playSoftClick(550, 0.05);
+      sceneStore.pickupLootToHotbar(target.id);
+      break;
+    case 'inspect_catalog_item':
+      if (target.payload?.itemId) {
+        playSoftClick(610, 0.05);
+        sceneStore.openCatalogInspect(target.payload.itemId);
+      }
+      break;
+    case 'grocery_slot_place':
+      if (target.payload?.slotId) {
+        const ok = sceneStore.placeHotbarOnGrocerySlot(target.payload.slotId);
+        playSoftClick(ok ? 510 : 220, 0.06);
+      }
+      break;
+    case 'toggle_fixture':
+      if (target.payload?.lockedMessage) {
+        playSoftClick(180, 0.08);
+        store.pushToast(target.payload.lockedMessage);
+      } else if (target.payload?.fixtureId) {
+        playSoftClick(370, 0.07);
+        sceneStore.toggleFixture(target.payload.fixtureId);
+      }
       break;
   }
 }

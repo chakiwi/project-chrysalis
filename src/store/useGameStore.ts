@@ -57,6 +57,8 @@ interface GameState {
   clearHeldAction: () => void;
 
   selectHotbarSlot: (index: number) => void;
+  addCustomItemToHotbar: (item: HotbarItem) => number;
+  consumeSelectedHotbarSlot: () => HotbarItem | null;
   pickupStorableToHotbar: (instanceId: string) => boolean;
   placeSelectedOnShelf: (slotId: string) => boolean;
   dropSelectedFromHotbar: (dropPos: [number, number, number]) => void;
@@ -136,87 +138,74 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (index >= 0 && index < 5) set({ selectedSlot: index });
   },
 
-  pickupStorableToHotbar: (instanceId) => {
+  addCustomItemToHotbar: (item) => {
     const state = get();
-    const target = state.storableInstances.find((i) => i.instanceId === instanceId);
-    if (!target) return false;
-
     let slotIdx = state.hotbar[state.selectedSlot] === null ? state.selectedSlot : -1;
     if (slotIdx === -1) slotIdx = state.hotbar.findIndex((s) => s === null);
     if (slotIdx === -1) {
       get().pushToast('Túi đồ Hotbar (5 ô) đã đầy!');
-      return false;
+      return -1;
     }
-
     const nextHotbar = [...state.hotbar];
-    nextHotbar[slotIdx] = {
+    nextHotbar[slotIdx] = item;
+    set({ hotbar: nextHotbar, selectedSlot: slotIdx, hoveredTarget: null });
+    get().pushToast(`Đã cất "${item.name}" vào ô [${slotIdx + 1}]`);
+    return slotIdx;
+  },
+
+  consumeSelectedHotbarSlot: () => {
+    const state = get();
+    const item = state.hotbar[state.selectedSlot];
+    if (!item) return null;
+    const nextHotbar = [...state.hotbar];
+    nextHotbar[state.selectedSlot] = null;
+    set({ hotbar: nextHotbar, hoveredTarget: null });
+    return item;
+  },
+
+  pickupStorableToHotbar: (instanceId) => {
+    const state = get();
+    const target = state.storableInstances.find((i) => i.instanceId === instanceId);
+    if (!target) return false;
+    const addedIdx = get().addCustomItemToHotbar({
       instanceId: target.instanceId,
       defId: target.defId,
       name: target.name,
       color: target.color,
       accentColor: target.accentColor,
       iconLabel: target.iconLabel,
-    };
-
-    set({
-      hotbar: nextHotbar,
-      selectedSlot: slotIdx,
-      storableInstances: state.storableInstances.filter((i) => i.instanceId !== instanceId),
-      hoveredTarget: null,
     });
-    get().pushToast(`Đã cất "${target.name}" vào ô [${slotIdx + 1}]`);
+    if (addedIdx === -1) return false;
+    set({
+      storableInstances: get().storableInstances.filter((i) => i.instanceId !== instanceId),
+    });
     return true;
   },
 
   placeSelectedOnShelf: (slotId) => {
     const state = get();
-    const item = state.hotbar[state.selectedSlot];
+    if (state.storableInstances.some((i) => i.slotId === slotId)) return false;
+    const item = get().consumeSelectedHotbarSlot();
     if (!item) {
       get().pushToast('Ô Hotbar đang chọn chưa có đồ hộp để đặt lên kệ.');
       return false;
     }
-    const occupied = state.storableInstances.some((i) => i.slotId === slotId);
-    if (occupied) return false;
-
-    const nextHotbar = [...state.hotbar];
-    nextHotbar[state.selectedSlot] = null;
-
-    set({
-      hotbar: nextHotbar,
-      storableInstances: [
-        ...state.storableInstances,
-        {
-          ...item,
-          slotId,
-          insideDrawer: false,
-        },
-      ],
-      hoveredTarget: null,
-    });
+    set((s) => ({
+      storableInstances: [...s.storableInstances, { ...item, slotId, insideDrawer: false }],
+    }));
     get().pushToast(`Đã đặt "${item.name}" lên kệ sắt.`);
     return true;
   },
 
   dropSelectedFromHotbar: (dropPos) => {
-    const state = get();
-    const item = state.hotbar[state.selectedSlot];
+    const item = get().consumeSelectedHotbarSlot();
     if (!item) return;
-
-    const nextHotbar = [...state.hotbar];
-    nextHotbar[state.selectedSlot] = null;
-
-    set({
-      hotbar: nextHotbar,
+    set((s) => ({
       storableInstances: [
-        ...state.storableInstances,
-        {
-          ...item,
-          slotId: null,
-          insideDrawer: false,
-          worldPosition: dropPos,
-        },
+        ...s.storableInstances,
+        { ...item, slotId: null, insideDrawer: false, worldPosition: dropPos },
       ],
-    });
+    }));
     get().pushToast(`Đã đặt "${item.name}" xuống sàn.`);
   },
 

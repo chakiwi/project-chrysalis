@@ -2,9 +2,14 @@ import { Component, ReactNode, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TestGymScene } from './components/world/TestGymScene';
+import { GroceryStoreScene } from './components/world/buildings/GroceryStore';
+import { HardwareStoreScene } from './components/world/buildings/HardwareStore';
+import { PharmacyStoreScene } from './components/world/buildings/PharmacyStore';
+import { MiniMartScene } from './components/world/buildings/MiniMart';
 import { DebugHudAndHotbar } from './components/ui/DebugHudAndHotbar';
 import { InspectModal } from './components/ui/InspectModal';
 import { RadioModal } from './components/ui/RadioModal';
+import { useSceneLootStore } from './store/useSceneLootStore';
 
 class SceneErrorBoundary extends Component<
   { children: ReactNode },
@@ -33,6 +38,23 @@ class SceneErrorBoundary extends Component<
   }
 }
 
+function ActiveWorldScene() {
+  const activeScene = useSceneLootStore((s) => s.activeScene);
+  switch (activeScene) {
+    case 'test_gym':
+      return <TestGymScene key="test_gym" />;
+    case 'hardware_store':
+      return <HardwareStoreScene key="hardware_store" />;
+    case 'pharmacy_store':
+      return <PharmacyStoreScene key="pharmacy_store" />;
+    case 'mini_mart':
+      return <MiniMartScene key="mini_mart" />;
+    case 'grocery_store':
+    default:
+      return <GroceryStoreScene key="grocery_store" />;
+  }
+}
+
 export function App() {
   return (
     <SceneErrorBoundary>
@@ -40,7 +62,7 @@ export function App() {
         <Canvas
           shadows="soft"
           dpr={[1, 1.25]}
-          camera={{ fov: 68, near: 0.1, far: 75, position: [0, 2, 6] }}
+          camera={{ fov: 68, near: 0.1, far: 80, position: [0, 2, 10] }}
           gl={{
             antialias: true,
             powerPreference: 'default',
@@ -50,7 +72,7 @@ export function App() {
         >
           <color attach="background" args={['#949ea8']} />
           <Suspense fallback={null}>
-            <TestGymScene />
+            <ActiveWorldScene />
           </Suspense>
         </Canvas>
 

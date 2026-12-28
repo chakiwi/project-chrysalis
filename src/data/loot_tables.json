@@ -1,0 +1,223 @@
+{
+  "tables": {
+    "grocery_retail_shelf": {
+      "description": "Kệ bán hàng tạp hóa phía trước — thực phẩm khô, đồ hộp, nước uống và pin lẻ",
+      "emptyChance": 0.34,
+      "entries": [
+        { "itemId": "noodle_pack_beef", "weight": 26 },
+        { "itemId": "canned_beans", "weight": 20 },
+        { "itemId": "canned_sardines", "weight": 18 },
+        { "itemId": "water_bottle_pure", "weight": 16 },
+        { "itemId": "canned_meat", "weight": 10 },
+        { "itemId": "condensed_milk", "weight": 9 },
+        { "itemId": "dry_biscuits", "weight": 8 },
+        { "itemId": "soda_can_red", "weight": 12 },
+        { "itemId": "aa_battery_pack", "weight": 10 },
+        { "itemId": "gauze_roll", "weight": 5 }
+      ]
+    },
+    "grocery_fridge": {
+      "description": "Tủ mát cửa kính trưng bày nước giải khát và sữa",
+      "emptyChance": 0.30,
+      "entries": [
+        { "itemId": "water_bottle_pure", "weight": 30 },
+        { "itemId": "soda_can_red", "weight": 28 },
+        { "itemId": "electrolyte_bottle", "weight": 18 },
+        { "itemId": "condensed_milk", "weight": 12 }
+      ]
+    },
+    "grocery_backroom_rack": {
+      "description": "Kệ sắt kho sau tiệm — vật tư sửa chữa, dụng cụ, thùng hàng dự trữ",
+      "emptyChance": 0.36,
+      "entries": [
+        { "itemId": "duct_tape_roll", "weight": 22 },
+        { "itemId": "steel_nail_box", "weight": 20 },
+        { "itemId": "short_wood_plank", "weight": 16 },
+        { "itemId": "canned_beans", "weight": 14 },
+        { "itemId": "canned_meat", "weight": 12 },
+        { "itemId": "aa_battery_pack", "weight": 12 },
+        { "itemId": "claw_hammer", "weight": 8 },
+        { "itemId": "antiseptic_alcohol", "weight": 6 },
+        { "itemId": "pry_crowbar", "weight": 4 },
+        { "itemId": "backup_flashlight", "weight": 4 }
+      ]
+    },
+    "cashier_drawer": {
+      "description": "Ngăn kéo quầy thu ngân — đồ cá nhân giá trị cao, pin, y tế nhỏ",
+      "emptyChance": 0.28,
+      "entries": [
+        { "itemId": "aa_battery_pack", "weight": 28 },
+        { "itemId": "painkiller_box", "weight": 22 },
+        { "itemId": "gauze_roll", "weight": 18 },
+        { "itemId": "duct_tape_roll", "weight": 14 },
+        { "itemId": "backup_flashlight", "weight": 8 }
+      ]
+    },
+    "under_counter": {
+      "description": "Hộc kín dưới gầm quầy thu ngân — dụng cụ phòng thân, y tế dự phòng",
+      "emptyChance": 0.38,
+      "entries": [
+        { "itemId": "duct_tape_roll", "weight": 22 },
+        { "itemId": "gauze_roll", "weight": 18 },
+        { "itemId": "painkiller_box", "weight": 15 },
+        { "itemId": "claw_hammer", "weight": 12 },
+        { "itemId": "antiseptic_alcohol", "weight": 10 },
+        { "itemId": "steel_nail_box", "weight": 14 }
+      ]
+    },
+    "hardware_heavy_rack": {
+      "description": "Giá kệ sắt tải nặng Tiệm Vật Liệu — gỗ ván, đinh ốc, kẽm buộc, công cụ, cực hiếm đồ ăn",
+      "emptyChance": 0.33,
+      "entries": [
+        { "itemId": "short_wood_plank", "weight": 28 },
+        { "itemId": "steel_nail_box", "weight": 24 },
+        { "itemId": "bolt_nut_jar", "weight": 22 },
+        { "itemId": "wire_coil_roll", "weight": 18 },
+        { "itemId": "duct_tape_roll", "weight": 20 },
+        { "itemId": "claw_hammer", "weight": 12 },
+        { "itemId": "hand_hacksaw", "weight": 11 },
+        { "itemId": "pry_crowbar", "weight": 7 },
+        { "itemId": "backup_flashlight", "weight": 5 },
+        { "itemId": "dry_biscuits", "weight": 2 }
+      ]
+    },
+    "hardware_workbench": {
+      "description": "Bàn cưa & bàn chế tạo — công cụ cầm tay, ốc vít, băng keo, pin",
+      "emptyChance": 0.30,
+      "entries": [
+        { "itemId": "claw_hammer", "weight": 22 },
+        { "itemId": "hand_hacksaw", "weight": 20 },
+        { "itemId": "pry_crowbar", "weight": 12 },
+        { "itemId": "bolt_nut_jar", "weight": 20 },
+        { "itemId": "duct_tape_roll", "weight": 18 },
+        { "itemId": "wire_coil_roll", "weight": 16 },
+        { "itemId": "aa_battery_pack", "weight": 8 }
+      ]
+    },
+    "hardware_counter": {
+      "description": "Quầy tiệm vật liệu — linh kiện lẻ, pin, đèn pin, đinh vít, cực hiếm lương khô",
+      "emptyChance": 0.32,
+      "entries": [
+        { "itemId": "bolt_nut_jar", "weight": 24 },
+        { "itemId": "duct_tape_roll", "weight": 22 },
+        { "itemId": "steel_nail_box", "weight": 18 },
+        { "itemId": "aa_battery_pack", "weight": 16 },
+        { "itemId": "backup_flashlight", "weight": 10 },
+        { "itemId": "water_bottle_pure", "weight": 3 }
+      ]
+    },
+    "pharmacy_medicine_shelf": {
+      "description": "Tủ kệ thuốc nhiều tầng — thuốc giảm đau, băng gạc, khẩu trang, kháng sinh, cồn",
+      "emptyChance": 0.32,
+      "entries": [
+        { "itemId": "gauze_roll", "weight": 26 },
+        { "itemId": "surgical_mask_box", "weight": 24 },
+        { "itemId": "painkiller_box", "weight": 22 },
+        { "itemId": "antiseptic_alcohol", "weight": 16 },
+        { "itemId": "sedative_vial", "weight": 14 },
+        { "itemId": "antibiotic_blister", "weight": 10 },
+        { "itemId": "electrolyte_bottle", "weight": 14 }
+      ]
+    },
+    "pharmacy_glass_counter": {
+      "description": "Quầy kính bán thuốc & ngăn kéo dược sĩ — thuốc kê đơn hiếm, an thần, pin máy đo",
+      "emptyChance": 0.26,
+      "entries": [
+        { "itemId": "antibiotic_blister", "weight": 22 },
+        { "itemId": "sedative_vial", "weight": 20 },
+        { "itemId": "painkiller_box", "weight": 24 },
+        { "itemId": "antiseptic_alcohol", "weight": 16 },
+        { "itemId": "aa_battery_pack", "weight": 14 },
+        { "itemId": "surgical_mask_box", "weight": 12 }
+      ]
+    },
+    "pharmacy_backroom_storage": {
+      "description": "Kệ kho dược phía sau — thùng cồn y tế, băng gạc dự trữ, nước điện giải, pin",
+      "emptyChance": 0.35,
+      "entries": [
+        { "itemId": "antiseptic_alcohol", "weight": 24 },
+        { "itemId": "gauze_roll", "weight": 24 },
+        { "itemId": "electrolyte_bottle", "weight": 18 },
+        { "itemId": "surgical_mask_box", "weight": 16 },
+        { "itemId": "antibiotic_blister", "weight": 12 },
+        { "itemId": "aa_battery_pack", "weight": 10 },
+        { "itemId": "backup_flashlight", "weight": 5 }
+      ]
+    },
+    "minimart_aisle_shelf": {
+      "description": "Dãy kệ Gondola song song Siêu Thị Mini — hàng tổng hợp đầy đặn, tỷ lệ trống vừa phải (~30%)",
+      "emptyChance": 0.30,
+      "entries": [
+        { "itemId": "noodle_pack_beef", "weight": 24 },
+        { "itemId": "canned_beans", "weight": 18 },
+        { "itemId": "canned_sardines", "weight": 16 },
+        { "itemId": "canned_meat", "weight": 12 },
+        { "itemId": "dry_biscuits", "weight": 12 },
+        { "itemId": "water_bottle_pure", "weight": 14 },
+        { "itemId": "soda_can_red", "weight": 12 },
+        { "itemId": "aa_battery_pack", "weight": 12 },
+        { "itemId": "surgical_mask_box", "weight": 8 },
+        { "itemId": "gauze_roll", "weight": 7 },
+        { "itemId": "duct_tape_roll", "weight": 8 }
+      ]
+    },
+    "minimart_cooler": {
+      "description": "Dãy 5 tủ mát & tủ đông Siêu Thị Mini — nước suối, nước ngọt, điện giải, sữa đặc",
+      "emptyChance": 0.28,
+      "entries": [
+        { "itemId": "water_bottle_pure", "weight": 28 },
+        { "itemId": "soda_can_red", "weight": 26 },
+        { "itemId": "electrolyte_bottle", "weight": 20 },
+        { "itemId": "condensed_milk", "weight": 14 }
+      ]
+    },
+    "minimart_warehouse_rack": {
+      "description": "Kho nhập hàng rộng phía sau Siêu Thị — kiện hàng khô, vật tư, dụng cụ mở thùng",
+      "emptyChance": 0.32,
+      "entries": [
+        { "itemId": "duct_tape_roll", "weight": 20 },
+        { "itemId": "short_wood_plank", "weight": 14 },
+        { "itemId": "steel_nail_box", "weight": 14 },
+        { "itemId": "canned_beans", "weight": 16 },
+        { "itemId": "noodle_pack_beef", "weight": 16 },
+        { "itemId": "aa_battery_pack", "weight": 14 },
+        { "itemId": "pry_crowbar", "weight": 6 },
+        { "itemId": "claw_hammer", "weight": 7 },
+        { "itemId": "backup_flashlight", "weight": 6 }
+      ]
+    }
+  },
+  "buildingConfigs": {
+    "grocery_store_01": {
+      "buildingName": "Tiệm Tạp Hóa Bạch Dương (Số 14)",
+      "defaultSeed": 140945,
+      "pinnedSlots": {
+        "under_counter_slot_0": "clue_water_k00",
+        "cashier_drawer_slot_1": "clue_cashier_note",
+        "shelf_front_left_t2_s1": "clue_water_k09"
+      }
+    },
+    "hardware_store_01": {
+      "buildingName": "Tiệm Vật Liệu Xây Dựng Hùng Phát (Số 18)",
+      "defaultSeed": 180404,
+      "pinnedSlots": {
+        "hw_counter_top_slot_0": "clue_hardware_ledger"
+      }
+    },
+    "pharmacy_store_01": {
+      "buildingName": "Hiệu Thuốc Tây Bạch Dương (Số 22)",
+      "defaultSeed": 221017,
+      "pinnedSlots": {
+        "ph_counter_top_slot_0": "clue_pharmacy_log"
+      }
+    },
+    "mini_mart_01": {
+      "buildingName": "Siêu Thị Mini 24/7 Bạch Dương (Số 02)",
+      "defaultSeed": 240702,
+      "pinnedSlots": {
+        "mm_desk_top_slot_0": "clue_minimart_cctv_log",
+        "mm_cooler_b_t2_s1": "clue_water_k09"
+      }
+    }
+  }
+}

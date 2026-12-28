@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CapsuleCollider, RapierRigidBody, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../store/useGameStore';
-import { playerRuntime, resolveInteractTarget } from './interactionRegistry';
+import { playerRuntime, scanInteractableTarget } from './interactionRegistry';
 import { useKeyboardControls } from './useKeyboardControls';
 import { usePointerControls } from './usePointerControls';
 import { PlayerVisualRig } from './PlayerVisualRig';
@@ -12,9 +12,14 @@ const WALK_SPEED = 4.3;
 const SPRINT_SPEED = 6.8;
 const JUMP_VELOCITY = 5.4;
 
-export function PlayerController() {
+export function PlayerController({
+  spawnPosition = [0, 0.5, 5.2],
+}: {
+  spawnPosition?: [number, number, number];
+}) {
   const bodyRef = useRef<RapierRigidBody>(null);
-  const fpsHandRef = useRef<THREE.Group>(null);
+  const fpsLeftHandRef = useRef<THREE.Group>(null);
+  const fpsRightHandRef = useRef<THREE.Group>(null);
   const avatarRef = useRef<THREE.Group>(null);
   const spotLightRef = useRef<THREE.SpotLight>(null);
   const spotTarget = useMemo(() => new THREE.Object3D(), []);
@@ -30,9 +35,10 @@ export function PlayerController() {
   const jumpCooldown = useRef(0);
 
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
-  const aimPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.9), []);
+  const aimPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.95), []);
   const tempVecA = useMemo(() => new THREE.Vector3(), []);
   const tempVecB = useMemo(() => new THREE.Vector3(), []);
+  const leftSideVec = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
     const body = bodyRef.current;
@@ -61,9 +67,9 @@ export function PlayerController() {
     const inputX = (k.right ? 1 : 0) - (k.left ? 1 : 0);
     const hasMove = inputX !== 0 || inputZ !== 0;
     const speed = k.sprint ? SPRINT_SPEED : WALK_SPEED;
-
     const refYaw =
       store.cameraMode === 'fps' ? lookAngles.current.yaw : lookAngles.current.orbitAzimuth;
+
     const moveVec = tempVecA.set(inputX, 0, inputZ);
     if (hasMove) {
       moveVec.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, refYaw).multiplyScalar(speed);
@@ -81,7 +87,7 @@ export function PlayerController() {
     playerRuntime.isMoving = hasMove && isGrounded;
     playerRuntime.isSprinting = k.sprint && hasMove;
 
-    // 2. Cập nhật Camera A/B + Đèn pin
+    // 2. Cập nhật Camera A/B + Tay Trái (Đèn pin) + Tay Phải (Vật phẩm đang chọn)
     const perspCam = camera as THREE.PerspectiveCamera;
 
     if (store.cameraMode === 'fps') {
@@ -109,19 +115,31 @@ export function PlayerController() {
       playerRuntime.holdPoint.copy(perspCam.position).addScaledVector(lookDir, 1.45);
       playerRuntime.holdPoint.y = Math.max(0.45, playerRuntime.holdPoint.y - 0.12);
 
-      if (fpsHandRef.current) {
-        fpsHandRef.current.visible = true;
-        fpsHandRef.current.position.copy(perspCam.position);
-        fpsHandRef.current.quaternion.copy(perspCam.quaternion);
-        fpsHandRef.current.translateX(0.27 + bobX * 0.4);
-        fpsHandRef.current.translateY(-0.24 - Math.abs(bobY) * 0.4);
-        fpsHandRef.current.translateZ(-0.44);
+      // Tay trái FPS cầm đèn pin (góc dưới bên trái màn hình: -X)
+      if (fpsLeftHandRef.current) {
+        fpsLeftHandRef.current.visible = true;
+        fpsLeftHandRef.current.position.copy(perspCam.position);
+        fpsLeftHandRef.current.quaternion.copy(perspCam.quaternion);
+        fpsLeftHandRef.current.translateX(-0.27 + bobX * 0.4);
+        fpsLeftHandRef.current.translateY(-0.24 - Math.abs(bobY) * 0.4);
+        fpsLeftHandRef.current.translateZ(-0.44);
       }
 
+      // Tay phải FPS cầm vật phẩm đang chọn trong Hotbar (góc dưới bên phải màn hình: +X)
+      if (fpsRightHandRef.current) {
+        fpsRightHandRef.current.visible = true;
+        fpsRightHandRef.current.position.copy(perspCam.position);
+        fpsRightHandRef.current.quaternion.copy(perspCam.quaternion);
+        fpsRightHandRef.current.translateX(0.27 - bobX * 0.4);
+        fpsRightHandRef.current.translateY(-0.24 - Math.abs(bobY) * 0.45);
+        fpsRightHandRef.current.translateZ(-0.43);
+      }
+
+      // Luồng sáng đèn pin xuất phát từ phía tay trái (-0.2m X)
       if (spotLightRef.current) {
         spotLightRef.current.position
           .copy(perspCam.position)
-          .add(new THREE.Vector3(0.2, -0.15, 0).applyQuaternion(perspCam.quaternion));
+          .add(new THREE.Vector3(-0.2, -0.15, 0).applyQuaternion(perspCam.quaternion));
         spotTarget.position.copy(perspCam.position).addScaledVector(lookDir, 8);
         spotTarget.updateMatrixWorld();
       }
@@ -130,7 +148,8 @@ export function PlayerController() {
         perspCam.fov = 46;
         perspCam.updateProjectionMatrix();
       }
-      if (fpsHandRef.current) fpsHandRef.current.visible = false;
+      if (fpsLeftHandRef.current) fpsLeftHandRef.current.visible = false;
+      if (fpsRightHandRef.current) fpsRightHandRef.current.visible = false;
 
       const az = lookAngles.current.orbitAzimuth;
       const desiredCamPos = tempVecB.set(
@@ -166,10 +185,13 @@ export function PlayerController() {
         avatarRef.current.rotation.y = playerRuntime.bodyYaw;
       }
 
+      // Vector ngang bên tay trái của nhân vật (Up x Forward) để đặt nguồn đèn pin đúng vị trí tay trái
+      leftSideVec.set(playerRuntime.forward.z, 0, -playerRuntime.forward.x);
       if (spotLightRef.current) {
         spotLightRef.current.position
-          .set(pos.x, pos.y + 1.12, pos.z)
-          .addScaledVector(playerRuntime.forward, 0.35);
+          .set(pos.x, pos.y + 1.06, pos.z)
+          .addScaledVector(playerRuntime.forward, 0.36)
+          .addScaledVector(leftSideVec, 0.31);
         spotTarget.position
           .set(pos.x, pos.y + 0.72, pos.z)
           .addScaledVector(playerRuntime.forward, 7.5);
@@ -177,44 +199,19 @@ export function PlayerController() {
       }
     }
 
-    // 3. Quét vật thể tương tác ở tần suất 20Hz và CHỈ quét nhánh interactablesRoot (cực nhẹ CPU)
+    // 3. Quét vật thể tương tác (20Hz)
     raycastClock.current += dt;
-    if (raycastClock.current < 0.05 || !playerRuntime.interactablesRoot) return;
+    if (raycastClock.current < 0.05) return;
     raycastClock.current = 0;
 
-    if (store.cameraMode === 'fps') {
-      raycaster.setFromCamera(new THREE.Vector2(0, 0), perspCam);
-      raycaster.far = 3.1;
-    } else {
-      raycaster.setFromCamera(mouseNdc.current, perspCam);
-      raycaster.far = 18;
-    }
-
-    const targets = playerRuntime.interactablesRoot.children;
-    const hits = raycaster.intersectObjects(targets, true);
-    let detected = null;
-    for (const hit of hits) {
-      const candidate = resolveInteractTarget(hit.object);
-      if (!candidate || (candidate.kind === 'pickup_dynamic' && candidate.id === store.heldDynamicId)) {
-        continue;
-      }
-      if (hit.point.distanceTo(tempVecA.set(pos.x, pos.y + 1.0, pos.z)) <= 3.35) {
-        detected = candidate;
-        break;
-      }
-    }
-
-    if (!detected && store.cameraMode === 'low_angle') {
-      raycaster.set(tempVecA.set(pos.x, pos.y + 0.95, pos.z), playerRuntime.forward);
-      raycaster.far = 2.25;
-      for (const hit of raycaster.intersectObjects(targets, true)) {
-        const candidate = resolveInteractTarget(hit.object);
-        if (candidate && candidate.id !== store.heldDynamicId) {
-          detected = candidate;
-          break;
-        }
-      }
-    }
+    const detected = scanInteractableTarget(
+      raycaster,
+      perspCam,
+      store.cameraMode,
+      mouseNdc.current,
+      pos,
+      store.heldDynamicId
+    );
 
     const nextKey = detected ? `${detected.id}:${detected.actionHint}` : '';
     if (nextKey !== lastHoveredKey.current) {
@@ -229,7 +226,7 @@ export function PlayerController() {
         ref={bodyRef}
         colliders={false}
         type="dynamic"
-        position={[0, 0.5, 5.2]}
+        position={spawnPosition}
         enabledRotations={[false, false, false]}
         linearDamping={4.5}
         mass={65}
@@ -240,7 +237,8 @@ export function PlayerController() {
       <PlayerVisualRig
         spotLightRef={spotLightRef}
         spotTarget={spotTarget}
-        fpsHandRef={fpsHandRef}
+        fpsLeftHandRef={fpsLeftHandRef}
+        fpsRightHandRef={fpsRightHandRef}
         avatarRef={avatarRef}
       />
     </>

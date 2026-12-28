@@ -180,10 +180,22 @@ export function DoorAndCabinet() {
               },
             }}
           >
-            {/* Đáy khay ngăn kéo */}
+            {/* Đáy khay ngăn kéo + 2 Thanh thành bên + Vách hậu kín */}
             <mesh position={[0, -0.1, 0]} receiveShadow>
               <boxGeometry args={[cw * 0.76, 0.03, cd * 0.8]} />
               <meshStandardMaterial map={woodTex} color="#4f3e31" roughness={0.9} />
+            </mesh>
+            <mesh position={[-cw * 0.365, -0.01, 0]} castShadow>
+              <boxGeometry args={[0.03, 0.18, cd * 0.8]} />
+              <meshStandardMaterial map={woodTex} color="#634e3e" roughness={0.88} />
+            </mesh>
+            <mesh position={[cw * 0.365, -0.01, 0]} castShadow>
+              <boxGeometry args={[0.03, 0.18, cd * 0.8]} />
+              <meshStandardMaterial map={woodTex} color="#634e3e" roughness={0.88} />
+            </mesh>
+            <mesh position={[0, -0.01, -cd * 0.385]}>
+              <boxGeometry args={[cw * 0.76, 0.18, 0.03]} />
+              <meshStandardMaterial map={woodTex} color="#574435" roughness={0.9} />
             </mesh>
             {/* Mặt tiền ngăn kéo */}
             <mesh position={[0, 0.02, cd * 0.41]} castShadow>

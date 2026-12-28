@@ -183,3 +183,33 @@ export function getBottleLabelTexture(code: string, accentHex: string): THREE.Ca
   textureCache.set(key, tex);
   return tex;
 }
+
+export function getItemTagTexture(
+  label: string,
+  accentHex: string
+): THREE.CanvasTexture {
+  const key = `item_tag_${label}_${accentHex}`;
+  if (textureCache.has(key)) return textureCache.get(key)!;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#efe7d6';
+  ctx.fillRect(0, 0, 128, 64);
+
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 0, 128, 13);
+  ctx.fillRect(0, 53, 128, 11);
+
+  ctx.fillStyle = '#1f2328';
+  ctx.font = 'bold 17px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(label.slice(0, 10), 64, 38);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  textureCache.set(key, tex);
+  return tex;
+}

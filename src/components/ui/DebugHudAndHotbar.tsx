@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Camera, Flashlight, Moon, Sun, Package } from 'lucide-react';
 import { TEST_DB, useGameStore } from '../../store/useGameStore';
+import { useSceneLootStore } from '../../store/useSceneLootStore';
+import { SceneAndLootDebugPanel } from './SceneAndLootDebugPanel';
+import { HotbarItemIcon } from './HotbarItemIcon';
+
+const HUD_TITLES: Record<string, { badge: string; title: string }> = {
+  test_gym: { badge: 'GĐ1', title: 'Khu Phố Kín — Test Gym' },
+  grocery_store: { badge: 'GĐ2A', title: 'Prefab #1 — Tiệm Tạp Hóa' },
+  hardware_store: { badge: 'GĐ2B', title: 'Prefab #2 — Tiệm Vật Liệu' },
+  pharmacy_store: { badge: 'GĐ2B', title: 'Prefab #3 — Hiệu Thuốc Tây' },
+  mini_mart: { badge: 'GĐ2B', title: 'Prefab #4 — Siêu Thị Mini' },
+};
 
 export function DebugHudAndHotbar() {
   const cameraMode = useGameStore((s) => s.cameraMode);
@@ -13,6 +24,8 @@ export function DebugHudAndHotbar() {
   const selectedSlot = useGameStore((s) => s.selectedSlot);
   const statusToast = useGameStore((s) => s.statusToast);
   const inspectItem = useGameStore((s) => s.inspectItem);
+  const inspectCatalogItem = useSceneLootStore((s) => s.inspectCatalogItem);
+  const activeScene = useSceneLootStore((s) => s.activeScene);
   const radioOpen = useGameStore((s) => s.radioOpen);
 
   const toggleCameraMode = useGameStore((s) => s.toggleCameraMode);
@@ -31,10 +44,12 @@ export function DebugHudAndHotbar() {
   }, []);
 
   const heldDef = heldDynamicId
-    ? TEST_DB.dynamicProps.find((d) => d.id === heldDynamicId)
+    ? TEST_DB.dynamicProps.find((d) => d.id === heldDynamicId) ?? {
+        name: 'Thùng Carton Kho Sau',
+      }
     : null;
   const selectedHotbarItem = hotbar[selectedSlot];
-  const modalOpen = Boolean(inspectItem) || radioOpen;
+  const modalOpen = Boolean(inspectItem) || Boolean(inspectCatalogItem) || radioOpen;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4">
@@ -44,9 +59,11 @@ export function DebugHudAndHotbar() {
           <div className="mb-2.5 flex items-center justify-between border-b border-zinc-800 pb-2">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-400/90">
-                Project Chrysalis • GĐ1
+                Project Chrysalis • {HUD_TITLES[activeScene]?.badge ?? 'GĐ2'}
               </span>
-              <h1 className="text-sm font-bold text-zinc-100">Khu Phố Kín — Test Gym</h1>
+              <h1 className="text-sm font-bold text-zinc-100">
+                {HUD_TITLES[activeScene]?.title ?? 'Khu Phố Kín'}
+              </h1>
             </div>
             <div
               className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
@@ -108,11 +125,12 @@ export function DebugHudAndHotbar() {
             </button>
           </div>
 
+          <SceneAndLootDebugPanel />
+
           {/* Tóm tắt phím điều khiển */}
           <div className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-zinc-800/90 pt-2 text-[11px] text-zinc-400">
-            <div><strong className="text-zinc-200">WASD</strong> : Di chuyển</div>
-            <div><strong className="text-zinc-200">Shift / Space</strong> : Chạy / Nhảy</div>
-            <div><strong className="text-zinc-200">E</strong> : Nhặt / Tương tác</div>
+            <div><strong className="text-zinc-200">WASD / Shift</strong> : Đi / Chạy</div>
+            <div><strong className="text-zinc-200">E / I</strong> : Nhặt / Soi đồ</div>
             <div><strong className="text-zinc-200">Q / Chuột trái</strong> : Ném</div>
             <div><strong className="text-zinc-200">R</strong> : Đặt xuống nhẹ</div>
             <div><strong className="text-zinc-200">1 – 5</strong> : Chọn ô túi đồ</div>
@@ -193,17 +211,7 @@ export function DebugHudAndHotbar() {
                   {idx + 1}
                 </span>
                 {slot ? (
-                  <>
-                    <div
-                      className="flex h-6 w-6 items-center justify-center rounded-md border border-white/20 text-[9px] font-bold text-white shadow-inner"
-                      style={{ backgroundColor: slot.color }}
-                    >
-                      {slot.iconLabel}
-                    </div>
-                    <span className="mt-1 max-w-[48px] truncate text-[9px] font-medium text-zinc-200">
-                      {slot.name}
-                    </span>
-                  </>
+                  <HotbarItemIcon item={slot} />
                 ) : (
                   <Package className="h-4 w-4 text-zinc-700" />
                 )}

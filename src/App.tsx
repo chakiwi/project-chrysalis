@@ -6,9 +6,11 @@ import { GroceryStoreScene } from './components/world/buildings/GroceryStore';
 import { HardwareStoreScene } from './components/world/buildings/HardwareStore';
 import { PharmacyStoreScene } from './components/world/buildings/PharmacyStore';
 import { MiniMartScene } from './components/world/buildings/MiniMart';
+import { ChestModal } from './components/ui/ChestModal';
 import { DebugHudAndHotbar } from './components/ui/DebugHudAndHotbar';
 import { InspectModal } from './components/ui/InspectModal';
 import { RadioModal } from './components/ui/RadioModal';
+import { useGameStore } from './store/useGameStore';
 import { useSceneLootStore } from './store/useSceneLootStore';
 
 class SceneErrorBoundary extends Component<
@@ -56,6 +58,8 @@ function ActiveWorldScene() {
 }
 
 export function App() {
+  const chestOpenId = useGameStore((s) => s.chestOpenId);
+
   return (
     <SceneErrorBoundary>
       <div className="relative h-screen w-screen overflow-hidden bg-zinc-900">
@@ -79,6 +83,7 @@ export function App() {
         <DebugHudAndHotbar />
         <InspectModal />
         <RadioModal />
+        {chestOpenId && <ChestModal chestId={chestOpenId} />}
       </div>
     </SceneErrorBoundary>
   );

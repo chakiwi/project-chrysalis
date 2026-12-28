@@ -168,5 +168,11 @@ export function executeInteraction(target: InteractionTarget | null): void {
         sceneStore.toggleFixture(target.payload.fixtureId);
       }
       break;
+    case 'open_chest':
+      if (target.payload?.chestId) {
+        playSoftClick(400, 0.06);
+        store.toggleChest(target.payload.chestId);
+      }
+      break;
   }
 }

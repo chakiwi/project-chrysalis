@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import rawData from '../data/test_items.json';
 import {
   CameraMode,
+  ChestItem,
+  ChestState,
   HotbarItem,
   InteractionTarget,
   LightingMode,
@@ -45,6 +47,14 @@ interface GameState {
   radioOpen: boolean;
   radioFrequency: number;
   statusToast: string | null;
+
+  /* --- RƯỜNG CHỨA ĐỒ (STORAGE CHEST) --- */
+  chests: Record<string, ChestState>;
+  chestOpenId: string | null;
+  openChest: (chestId: string) => void;
+  closeChest: () => void;
+  toggleChest: (chestId: string) => void;
+  transferChestItem: (chestId: string, itemIndex: number, toHotbar: boolean) => boolean;
 
   toggleCameraMode: () => void;
   toggleLightingMode: () => void;
@@ -103,6 +113,9 @@ export const useGameStore = create<GameState>((set, get) => ({
   doorOpen: false,
   drawerOpen: false,
   deskLampOn: true,
+
+  chests: {},
+  chestOpenId: null,
 
   inspectItem: null,
   radioOpen: false,
@@ -232,5 +245,90 @@ export const useGameStore = create<GameState>((set, get) => ({
     window.setTimeout(() => {
       if (get().statusToast === msg) set({ statusToast: null });
     }, 2400);
+  },
+
+  /* --- RƯỜNG CHỨA ĐỒ ACTIONS --- */
+  openChest: (chestId) => {
+    set({ chestOpenId: chestId });
+    set((s) => ({
+      chests: { ...s.chests, [chestId]: { ...s.chests[chestId], isOpen: true } },
+    }));
+  },
+  closeChest: () => {
+    const state = get();
+    const openId = state.chestOpenId;
+    if (openId) {
+      set((s) => ({
+        chests: { ...s.chests, [openId]: { ...s.chests[openId], isOpen: false } },
+        chestOpenId: null,
+      }));
+    }
+  },
+  toggleChest: (chestId) => {
+    const state = get();
+    const isOpen = state.chests[chestId]?.isOpen ?? false;
+    if (isOpen) {
+      state.closeChest();
+    } else {
+      state.openChest(chestId);
+    }
+  },
+  transferChestItem: (chestId, itemIndex, toHotbar) => {
+    const state = get();
+    const chest = state.chests[chestId];
+    if (!chest) return false;
+
+    if (toHotbar) {
+      // Chuyển từ rương sang túi đồ (hotbar)
+      const item = chest.items[itemIndex];
+      if (!item) return false;
+      const hotbar = state.hotbar;
+      const emptyIdx = hotbar.findIndex((s) => s === null);
+      if (emptyIdx === -1) {
+        get().pushToast('Túi đồ đã đầy!');
+        return false;
+      }
+      const nextHotbar = [...hotbar];
+      nextHotbar[emptyIdx] = {
+        instanceId: item.instanceId,
+        defId: item.defId,
+        name: item.name,
+        color: item.color,
+        accentColor: item.accentColor,
+        iconLabel: item.iconLabel,
+      };
+      const nextItems = [...chest.items];
+      nextItems.splice(itemIndex, 1);
+      set({
+        hotbar: nextHotbar,
+        chests: { ...state.chests, [chestId]: { ...chest, items: nextItems } },
+      });
+      get().pushToast(`Đã cất "${item.name}" vào túi đồ.`);
+      return true;
+    } else {
+      // Chuyển từ túi đồ (hotbar) sang rương
+      const hotbar = state.hotbar;
+      // Tìm ô đang chọn hoặc ô đầu tiên có đồ
+      const selected = hotbar[state.selectedSlot];
+      const item = selected ?? hotbar.find((s) => s !== null);
+      if (!item) {
+        get().pushToast('Túi đồ trống!');
+        return false;
+      }
+      if (chest.items.length >= chest.maxSlots) {
+        get().pushToast('Rương đã đầy!');
+        return false;
+      }
+      const nextItems = [...chest.items, item];
+      const nextHotbar = [...hotbar];
+      const itemIdx = nextHotbar.findIndex((s) => s && s.instanceId === item.instanceId);
+      if (itemIdx !== -1) nextHotbar[itemIdx] = null;
+      set({
+        hotbar: nextHotbar,
+        chests: { ...state.chests, [chestId]: { ...chest, items: nextItems } },
+      });
+      get().pushToast(`Đã đặt "${item.name}" vào rương.`);
+      return true;
+    }
   },
 }));

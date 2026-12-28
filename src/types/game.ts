@@ -208,7 +208,8 @@ export type InteractionKind =
   | 'pickup_catalog_loot'
   | 'inspect_catalog_item'
   | 'grocery_slot_place'
-  | 'toggle_fixture';
+  | 'toggle_fixture'
+  | 'open_chest';
 
 export interface InteractionTarget {
   id: string;
@@ -216,4 +217,21 @@ export interface InteractionTarget {
   actionHint: string;
   kind: InteractionKind;
   payload?: Record<string, string>;
+}
+
+/* --- RƯỜNG CHỨA ĐỒ (STORAGE CHEST) TYPES --- */
+export interface ChestItem {
+  instanceId: string;
+  defId: string;
+  name: string;
+  color: string;
+  accentColor?: string;
+  iconLabel: string;
+}
+
+export interface ChestState {
+  chestId: string;
+  maxSlots: number;
+  items: ChestItem[];
+  isOpen: boolean;
 }

@@ -4,9 +4,13 @@ import { CuboidCollider, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { TEST_DB, useGameStore } from '../../store/useGameStore';
 import { getConcreteTileTextures, getMatteSurfaceTexture } from '../../engine/proceduralTextures';
+import { StaticChunk } from '../../engine/WorldChunkManager';
 
 export function LightingAndFloor() {
   const lightingMode = useGameStore((s) => s.lightingMode);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const shadowsOn = graphicsQuality !== 'low';
+  const shadowRes = graphicsQuality === 'high' ? 1024 : 1024;
   const neonSpotRef = useRef<THREE.SpotLight>(null);
   const neonTarget = useMemo(() => {
     const obj = new THREE.Object3D();
@@ -74,16 +78,17 @@ export function LightingAndFloor() {
           position={[10, 18, 8]}
           color="#f2f6fa"
           intensity={1.35}
-          castShadow
-          shadow-mapSize-width={512}
-          shadow-mapSize-height={512}
+          castShadow={shadowsOn}
+          shadow-mapSize-width={shadowRes}
+          shadow-mapSize-height={shadowRes}
           shadow-camera-near={1}
-          shadow-camera-far={42}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={14}
-          shadow-camera-bottom={-14}
-          shadow-bias={-0.0006}
+          shadow-camera-far={38}
+          shadow-camera-left={-12}
+          shadow-camera-right={12}
+          shadow-camera-top={12}
+          shadow-camera-bottom={-12}
+          shadow-bias={-0.00025}
+          shadow-normalBias={0.035}
         />
       ) : (
         /* Dùng SpotLight góc rộng chiếu từ máng đèn tuýp xuống (chỉ 1 shadow pass thay vì 6 pass như PointLight!) */
@@ -96,10 +101,11 @@ export function LightingAndFloor() {
           angle={1.18}
           penumbra={0.68}
           decay={1.6}
-          castShadow
+          castShadow={shadowsOn}
           shadow-mapSize-width={512}
           shadow-mapSize-height={512}
-          shadow-bias={-0.0006}
+          shadow-bias={-0.0003}
+          shadow-normalBias={0.03}
         />
       )}
 
@@ -126,7 +132,7 @@ export function LightingAndFloor() {
           <meshStandardMaterial
             color="#fff0cc"
             emissive={isDay ? '#8c826b' : '#ffbf5e'}
-            emissiveIntensity={isDay ? 0.25 : 2.4}
+            emissiveIntensity={isDay ? 0.2 : 1.6}
           />
         </mesh>
       </group>
@@ -143,7 +149,7 @@ export function LightingAndFloor() {
           <planeGeometry args={[arenaSize, arenaSize]} />
           <meshStandardMaterial
             map={concreteMap}
-            bumpMap={concreteBump}
+            bumpMap={shadowsOn ? concreteBump : null}
             bumpScale={0.022}
             roughness={0.9}
             metalness={0.04}
@@ -152,6 +158,7 @@ export function LightingAndFloor() {
       </RigidBody>
 
       {/* Lan can rào chắn quanh biên 30x30m */}
+      <StaticChunk>
       <group>
         {fencePosts.map((pos, idx) => (
           <mesh key={idx} position={pos}>
@@ -180,6 +187,7 @@ export function LightingAndFloor() {
           </group>
         ))}
       </group>
+      </StaticChunk>
     </>
   );
 }

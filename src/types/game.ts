@@ -1,11 +1,21 @@
 export type CameraMode = 'fps' | 'low_angle';
 export type LightingMode = 'overcast_day' | 'night_neon';
+export type GraphicsQuality = 'low' | 'balanced' | 'high';
+
+export interface RenderPerfStats {
+  calls: number;
+  triangles: number;
+  geometries: number;
+  mergedMeshes: number;
+  chunkMeshes: number;
+}
 export type ActiveSceneId =
   | 'test_gym'
   | 'grocery_store'
   | 'hardware_store'
   | 'pharmacy_store'
-  | 'mini_mart';
+  | 'mini_mart'
+  | 'gas_station';
 
 export type ItemCategory =
   | 'dynamic_carry'
@@ -148,7 +158,10 @@ export type LootContainerType =
   | 'pharmacy_backroom_storage'
   | 'minimart_aisle_shelf'
   | 'minimart_cooler'
-  | 'minimart_warehouse_rack';
+  | 'minimart_warehouse_rack'
+  | 'vending_machine'
+  | 'gas_station_shelf'
+  | 'workshop_heavy_rack';
 
 export interface LootTableEntry {
   itemId: string;

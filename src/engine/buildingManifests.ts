@@ -5,6 +5,7 @@ import { ALL_GROCERY_SLOTS, GROCERY_STORE_ID } from './groceryManifest';
 export const HARDWARE_STORE_ID = 'hardware_store_01';
 export const PHARMACY_STORE_ID = 'pharmacy_store_01';
 export const MINIMART_STORE_ID = 'mini_mart_01';
+export const GAS_STATION_ID = 'gas_station_01';
 
 /* --- 1. MANIFEST TIỆM VẬT LIỆU XÂY DỰNG (12m x 13m: X ∈ [-6, 6], Z ∈ [-6.5, 6.5]) --- */
 export const HARDWARE_CONTAINERS = {
@@ -291,6 +292,116 @@ export const ALL_MINIMART_SLOTS: ContainerSlotSpec[] = [
   MINIMART_CONTAINERS.supervisorDeskSlot,
 ];
 
+
+/* --- 4. MANIFEST TRẠM XĂNG & TIỆN ÍCH 24H (Nhà 12m x 9m tại Z ∈ [-9.5, -0.5] + Sân Bơm Z ∈ [2.4, 10.6]) --- */
+function buildVendingSlots(containerId: string, label: string): ContainerSlotSpec[] {
+  const posNames = ['Trái', 'Giữa', 'Phải'];
+  const xCoords = [-0.31, -0.11, 0.09];
+  const tierHeights = [0.675, 1.055, 1.435];
+  const specs: ContainerSlotSpec[] = [];
+  tierHeights.forEach((y, tIdx) => {
+    xCoords.forEach((x, sIdx) => {
+      specs.push({
+        slotId: `${containerId}_t${tIdx + 1}_s${sIdx}`,
+        containerId,
+        containerType: 'vending_machine',
+        label: `${label} • Khay ${tIdx + 1} (${posNames[sIdx]})`,
+        localOffset: [x, y, 0.02],
+      });
+    });
+  });
+  return specs;
+}
+
+export const GAS_STATION_CONTAINERS = {
+  shelfCenter: {
+    position: [0.6, 0, -3.2] as [number, number, number],
+    rotationY: 0,
+    slots: [
+      ...buildThreeSlotTiers('gs_shelf_center_f', 'gas_station_shelf', 'Kệ Tiện Ích Giữa (Trước)', [0.36, 0.88, 1.4], 0.48, 0.16),
+      ...buildThreeSlotTiers('gs_shelf_center_b', 'gas_station_shelf', 'Kệ Tiện Ích Giữa (Sau)', [0.36, 0.88, 1.4], 0.48, -0.16),
+    ],
+  },
+  shelfWest: {
+    position: [-5.36, 0, -2.5] as [number, number, number],
+    rotationY: Math.PI / 2,
+    slots: buildThreeSlotTiers('gs_shelf_west', 'gas_station_shelf', 'Kệ Hàng Tường Tây', [0.36, 0.88, 1.4], 0.48, 0.1),
+  },
+  fridgeA: {
+    position: [5.42, 0, -2.1] as [number, number, number],
+    rotationY: -Math.PI / 2,
+    slots: buildThreeSlotTiers('gs_fridge_a', 'grocery_fridge', 'Tủ Mát Trạm Xăng #1', [0.48, 0.96, 1.42], 0.36, 0.04),
+  },
+  fridgeB: {
+    position: [5.42, 0, -3.7] as [number, number, number],
+    rotationY: -Math.PI / 2,
+    slots: buildThreeSlotTiers('gs_fridge_b', 'grocery_fridge', 'Tủ Mát Trạm Xăng #2', [0.48, 0.96, 1.42], 0.36, 0.04),
+  },
+  vendingFront: {
+    position: [4.55, 0, 0.04] as [number, number, number],
+    rotationY: 0,
+    slots: buildVendingSlots('gs_vending_01', 'Máy Bán Nước 24H'),
+  },
+  cashierCounter: {
+    position: [-3.55, 0, -4.35] as [number, number, number],
+    drawerSlots: [
+      {
+        slotId: 'gs_cashier_drawer_slot_0',
+        containerId: 'gs_cashier',
+        containerType: 'cashier_drawer',
+        label: 'Ngăn Kéo Thu Ngân Trạm Xăng (Trái)',
+        localOffset: [-0.15, -0.04, -0.14],
+      },
+      {
+        slotId: 'gs_cashier_drawer_slot_1',
+        containerId: 'gs_cashier',
+        containerType: 'cashier_drawer',
+        label: 'Ngăn Kéo Thu Ngân Trạm Xăng (Phải)',
+        localOffset: [0.16, -0.04, -0.14],
+      },
+    ] as ContainerSlotSpec[],
+    underCounterSlots: [
+      {
+        slotId: 'gs_under_counter_slot_0',
+        containerId: 'gs_cashier',
+        containerType: 'under_counter',
+        label: 'Hộc Gầm Quầy Trạm Xăng (Trái)',
+        localOffset: [-0.56, 0.16, -0.12],
+      },
+      {
+        slotId: 'gs_under_counter_slot_1',
+        containerId: 'gs_cashier',
+        containerType: 'under_counter',
+        label: 'Hộc Gầm Quầy Trạm Xăng (Giữa)',
+        localOffset: [0.12, 0.16, -0.12],
+      },
+      {
+        slotId: 'gs_under_counter_slot_2',
+        containerId: 'gs_cashier',
+        containerType: 'under_counter',
+        label: 'Hộc Gầm Quầy Trạm Xăng (Phải)',
+        localOffset: [0.52, 0.16, -0.12],
+      },
+    ] as ContainerSlotSpec[],
+  },
+  backroomRack: {
+    position: [-4.25, 0, -8.86] as [number, number, number],
+    rotationY: 0,
+    slots: buildThreeSlotTiers('gs_back_rack', 'grocery_backroom_rack', 'Kệ Sắt Kho Trạm Xăng', [0.36, 0.88, 1.4], 0.48, 0.1),
+  },
+};
+
+export const ALL_GAS_STATION_SLOTS: ContainerSlotSpec[] = [
+  ...GAS_STATION_CONTAINERS.shelfCenter.slots,
+  ...GAS_STATION_CONTAINERS.shelfWest.slots,
+  ...GAS_STATION_CONTAINERS.fridgeA.slots,
+  ...GAS_STATION_CONTAINERS.fridgeB.slots,
+  ...GAS_STATION_CONTAINERS.vendingFront.slots,
+  ...GAS_STATION_CONTAINERS.cashierCounter.drawerSlots,
+  ...GAS_STATION_CONTAINERS.cashierCounter.underCounterSlots,
+  ...GAS_STATION_CONTAINERS.backroomRack.slots,
+];
+
 export function getManifestForScene(scene: ActiveSceneId): {
   buildingId: string;
   slots: ContainerSlotSpec[];
@@ -304,6 +415,8 @@ export function getManifestForScene(scene: ActiveSceneId): {
       return { buildingId: PHARMACY_STORE_ID, slots: ALL_PHARMACY_SLOTS };
     case 'mini_mart':
       return { buildingId: MINIMART_STORE_ID, slots: ALL_MINIMART_SLOTS };
+    case 'gas_station':
+      return { buildingId: GAS_STATION_ID, slots: ALL_GAS_STATION_SLOTS };
     default:
       return null;
   }

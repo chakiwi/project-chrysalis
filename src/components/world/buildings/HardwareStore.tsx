@@ -3,6 +3,7 @@ import { CuboidCollider, CylinderCollider, Physics, RigidBody } from '@react-thr
 import * as THREE from 'three';
 import { PlayerController } from '../../../engine/PlayerController';
 import { playerRuntime } from '../../../engine/interactionRegistry';
+import { StaticChunk } from '../../../engine/WorldChunkManager';
 import { HARDWARE_CONTAINERS } from '../../../engine/buildingManifests';
 import { getMatteSurfaceTexture } from '../../../engine/proceduralTextures';
 import {
@@ -55,9 +56,9 @@ function HardwareExteriorProps() {
     <group>
       {/* MÁI HIÊN TÔN LỢP & BIỂN HIỆU TÔN CŨ TRÊN CAO (Ẩn sạch sẽ khi bấm [V] sang góc nhìn 3/4) */}
       <UpperCutawayGroup>
-        {/* Dải ốp tôn sóng mặt trên tường xưởng */}
-        <mesh position={[0, 2.96, 6.53]} castShadow>
-          <boxGeometry args={[12.16, 0.68, 0.08]} />
+        {/* Dải ốp tôn sóng mặt trên tường xưởng (đặt gọn phía trên hộp cửa cuốn) */}
+        <mesh position={[0, 3.08, 6.53]} castShadow>
+          <boxGeometry args={[12.16, 0.42, 0.08]} />
           <meshStandardMaterial map={tinRoofTex} roughness={0.74} metalness={0.38} />
         </mesh>
 
@@ -72,7 +73,7 @@ function HardwareExteriorProps() {
             <meshStandardMaterial map={metalTex} color="#2f353b" roughness={0.75} />
           </mesh>
         </group>
-        {[-5.1, -1.7, 1.7, 5.1].map((sx, idx) => (
+        {[-5.25, -4.15, 0.95, 5.25].map((sx, idx) => (
           <mesh key={idx} position={[sx, 2.34, 6.86]} rotation={[-0.68, 0, 0]}>
             <boxGeometry args={[0.06, 0.92, 0.06]} />
             <meshStandardMaterial map={metalTex} color="#343a40" roughness={0.75} metalness={0.45} />
@@ -385,40 +386,166 @@ function HardwareInteriorStaticProps() {
       {/* Cụm Máy Nén Khí Bình Ngang + Máy Phát Điện Dự Phòng Cũ (Kho sau) */}
       <RigidBody type="fixed" position={[2.45, 0, -3.72]} colliders={false}>
         <CuboidCollider args={[1.05, 0.48, 0.42]} position={[0, 0.48, 0]} />
-        {/* Máy nén khí bình trụ sơn đỏ cam */}
+
+        {/* 1. Máy nén khí bình trụ sơn đỏ cam (có bánh xe, chân đỡ, cụm bơm & ống nối đồng hồ áp suất) */}
         <group position={[-0.48, 0, 0]}>
-          <mesh position={[0, 0.3, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-            <cylinderGeometry args={[0.21, 0.21, 0.88, 14]} />
+          {/* 2 Bánh xe sau + Chân cao su đỡ trước */}
+          {[-0.2, 0.2].map((wz, idx) => (
+            <mesh key={`cw-${idx}`} position={[-0.26, 0.09, wz]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.09, 0.09, 0.045, 12]} />
+              <meshStandardMaterial color="#23272c" roughness={0.92} />
+            </mesh>
+          ))}
+          <mesh position={[0.3, 0.06, 0]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.12, 8]} />
+            <meshStandardMaterial color="#23272c" roughness={0.92} />
+          </mesh>
+          {/* Bình tích áp trụ ngang + 2 viền hàn đầu bình */}
+          <mesh position={[0, 0.29, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.2, 0.2, 0.84, 14]} />
             <meshStandardMaterial map={metalTex} color="#ad3b28" roughness={0.68} metalness={0.38} />
           </mesh>
-          <mesh position={[-0.1, 0.58, 0]} castShadow>
-            <boxGeometry args={[0.34, 0.22, 0.26]} />
+          {[-0.42, 0.42].map((ex, idx) => (
+            <mesh key={`cap-${idx}`} position={[ex, 0.29, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.18, 0.2, 0.05, 14]} />
+              <meshStandardMaterial map={metalTex} color="#963222" roughness={0.7} metalness={0.38} />
+            </mesh>
+          ))}
+          {/* Bệ đỡ & cụm mô-tơ đầu nén phía trên bình */}
+          <mesh position={[-0.1, 0.49, 0]}>
+            <boxGeometry args={[0.42, 0.03, 0.26]} />
+            <meshStandardMaterial map={metalTex} color="#3a4047" roughness={0.68} metalness={0.44} />
+          </mesh>
+          <mesh position={[-0.14, 0.61, 0]} castShadow>
+            <boxGeometry args={[0.3, 0.2, 0.22]} />
             <meshStandardMaterial map={metalTex} color="#2f353b" roughness={0.72} metalness={0.48} />
           </mesh>
-          {/* Đồng hồ áp suất tròn nhỏ */}
-          <mesh position={[0.18, 0.56, 0.1]}>
-            <cylinderGeometry args={[0.045, 0.045, 0.03, 10]} />
-            <meshStandardMaterial color="#e8e4d8" roughness={0.6} />
+          {/* Ống dẫn khí & cổ trụ đỡ đồng hồ áp suất (gắn liền bình, không bay lơ lửng) */}
+          <mesh position={[0.16, 0.52, 0]}>
+            <cylinderGeometry args={[0.014, 0.014, 0.12, 8]} />
+            <meshStandardMaterial map={metalTex} color="#bfa67a" roughness={0.54} metalness={0.52} />
+          </mesh>
+          <mesh position={[0.16, 0.59, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.048, 0.048, 0.028, 12]} />
+            <meshStandardMaterial map={metalTex} color="#464d54" roughness={0.58} metalness={0.48} />
+          </mesh>
+          <mesh position={[0.16, 0.59, -0.016]} rotation={[0, Math.PI, 0]}>
+            <circleGeometry args={[0.038, 12]} />
+            <meshStandardMaterial color="#e8e4d8" roughness={0.82} />
+          </mesh>
+          {/* Tay kéo ống sắt ở đầu phải */}
+          <mesh position={[0.46, 0.42, 0]} rotation={[0, 0, -0.35]}>
+            <cylinderGeometry args={[0.014, 0.014, 0.24, 8]} />
+            <meshStandardMaterial map={metalTex} color="#3a4047" roughness={0.68} metalness={0.44} />
           </mesh>
         </group>
 
-        {/* Máy phát điện dự phòng khung thép sơn vàng công nghiệp */}
+        {/* 2. Máy phát điện dự phòng khung ống thép sơn vàng (giật cấp rõ ràng: bình xăng, động cơ, bảng điện, ống xả) */}
         <group position={[0.56, 0, 0]}>
-          <mesh position={[0, 0.34, 0]} castShadow>
-            <boxGeometry args={[0.76, 0.54, 0.56]} />
-            <meshStandardMaterial map={metalTex} color="#363d45" roughness={0.74} metalness={0.44} />
-          </mesh>
-          <mesh position={[0, 0.54, 0]}>
-            <boxGeometry args={[0.7, 0.14, 0.5]} />
-            <meshStandardMaterial color="#c98b27" roughness={0.72} />
-          </mesh>
-          {/* Khung ống thép bảo vệ bên ngoài */}
-          {[-0.4, 0.4].map((fx, idx) => (
-            <mesh key={idx} position={[fx, 0.34, 0]}>
-              <boxGeometry args={[0.04, 0.66, 0.62]} />
-              <meshStandardMaterial color="#c98b27" roughness={0.72} />
+          {/* Khung ống thép bảo vệ rỗng 4 mặt (không dùng mảng đặc hay chồng z-fighting) */}
+          {/* 4 Trụ đứng góc khung */}
+          {[
+            [-0.4, -0.29],
+            [0.4, -0.29],
+            [-0.4, 0.29],
+            [0.4, 0.29],
+          ].map(([fx, fz], idx) => (
+            <mesh key={`gp-${idx}`} position={[fx, 0.38, fz]} castShadow>
+              <boxGeometry args={[0.036, 0.62, 0.036]} />
+              <meshStandardMaterial map={metalTex} color="#c98b27" roughness={0.68} metalness={0.34} />
             </mesh>
           ))}
+          {/* 4 Thanh ngang đáy & 4 thanh ngang đỉnh khung ống */}
+          {[0.085, 0.675].map((fy, yIdx) => (
+            <group key={`gframe-${yIdx}`}>
+              <mesh position={[0, fy, -0.29]}>
+                <boxGeometry args={[0.836, 0.036, 0.036]} />
+                <meshStandardMaterial map={metalTex} color="#c98b27" roughness={0.68} metalness={0.34} />
+              </mesh>
+              <mesh position={[0, fy, 0.29]}>
+                <boxGeometry args={[0.836, 0.036, 0.036]} />
+                <meshStandardMaterial map={metalTex} color="#c98b27" roughness={0.68} metalness={0.34} />
+              </mesh>
+              <mesh position={[-0.4, fy, 0]}>
+                <boxGeometry args={[0.036, 0.036, 0.616]} />
+                <meshStandardMaterial map={metalTex} color="#c98b27" roughness={0.68} metalness={0.34} />
+              </mesh>
+              <mesh position={[0.4, fy, 0]}>
+                <boxGeometry args={[0.036, 0.036, 0.616]} />
+                <meshStandardMaterial map={metalTex} color="#c98b27" roughness={0.68} metalness={0.34} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* 2 Bánh xe cao su bên trái & 2 chân đế chống rung bên phải */}
+          {[-0.29, 0.29].map((wz, idx) => (
+            <group key={`gfoot-${idx}`}>
+              <mesh position={[0.34, 0.085, wz]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.085, 0.085, 0.05, 12]} />
+                <meshStandardMaterial color="#23272c" roughness={0.92} />
+              </mesh>
+              <mesh position={[-0.32, 0.035, wz * 0.85]}>
+                <boxGeometry args={[0.06, 0.07, 0.06]} />
+                <meshStandardMaterial color="#23272c" roughness={0.92} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Sàn đế thép gắn động cơ */}
+          <mesh position={[0, 0.11, 0]} receiveShadow>
+            <boxGeometry args={[0.74, 0.03, 0.52]} />
+            <meshStandardMaterial map={metalTex} color="#2c3138" roughness={0.76} metalness={0.42} />
+          </mesh>
+
+          {/* Bình nhiên liệu lớn sơn đỏ cam nằm trên đỉnh khung + nắp bình xăng đen */}
+          <mesh position={[0.02, 0.57, 0]} castShadow>
+            <boxGeometry args={[0.66, 0.15, 0.46]} />
+            <meshStandardMaterial map={metalTex} color="#b8422b" roughness={0.72} metalness={0.32} />
+          </mesh>
+          <mesh position={[0.2, 0.665, -0.08]}>
+            <cylinderGeometry args={[0.042, 0.045, 0.04, 10]} />
+            <meshStandardMaterial color="#23272c" roughness={0.85} />
+          </mesh>
+
+          {/* Khối động cơ + củ phát điện hình trụ bên dưới bình xăng */}
+          <mesh position={[-0.14, 0.29, 0.02]} castShadow>
+            <boxGeometry args={[0.32, 0.3, 0.34]} />
+            <meshStandardMaterial map={metalTex} color="#363d45" roughness={0.74} metalness={0.46} />
+          </mesh>
+          <mesh position={[0.17, 0.28, 0.02]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.135, 0.135, 0.32, 14]} />
+            <meshStandardMaterial map={metalTex} color="#4b535c" roughness={0.66} metalness={0.48} />
+          </mesh>
+          {/* Hộp pô xả khói lưới đen phía sau/cạnh */}
+          <mesh position={[-0.24, 0.36, 0.2]}>
+            <boxGeometry args={[0.22, 0.16, 0.12]} />
+            <meshStandardMaterial map={metalTex} color="#262a2f" roughness={0.82} metalness={0.42} />
+          </mesh>
+
+          {/* Bảng điều khiển điện mặt trước (-Z hướng ra lối đi kho): đồng hồ Volt, 2 ổ cắm, công tắc đỏ */}
+          <group position={[-0.14, 0.33, -0.25]}>
+            <mesh>
+              <boxGeometry args={[0.42, 0.24, 0.04]} />
+              <meshStandardMaterial map={metalTex} color="#262b30" roughness={0.76} metalness={0.4} />
+            </mesh>
+            {/* Đồng hồ đo điện áp */}
+            <mesh position={[-0.12, 0.04, -0.024]}>
+              <boxGeometry args={[0.09, 0.075, 0.01]} />
+              <meshStandardMaterial color="#e6e1d3" roughness={0.82} />
+            </mesh>
+            {/* 2 Ổ cắm điện công nghiệp nắp xanh/đen */}
+            {[0.02, 0.13].map((sx, idx) => (
+              <mesh key={`sock-${idx}`} position={[sx, -0.03, -0.026]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.032, 0.032, 0.02, 10]} />
+                <meshStandardMaterial color={idx === 0 ? '#2b6cb0' : '#3a4047'} roughness={0.78} />
+              </mesh>
+            ))}
+            {/* Công tắc ngắt mạch (CB) màu đỏ */}
+            <mesh position={[0.12, 0.055, -0.026]}>
+              <boxGeometry args={[0.045, 0.04, 0.016]} />
+              <meshStandardMaterial color="#c43b2d" roughness={0.75} />
+            </mesh>
+          </group>
         </group>
       </RigidBody>
     </group>
@@ -461,7 +588,9 @@ export function HardwareStoreScene() {
         nightTubeColor="#ffbf69"
         auxNightLights={AUX_NIGHT_LIGHTS}
       />
-      <HardwareExteriorProps />
+      <StaticChunk>
+        <HardwareExteriorProps />
+      </StaticChunk>
       <PlayerController spawnPosition={[-1.5, 0.5, 10.5]} />
 
       {/* KẾT CẤU TƯỜNG XI MĂNG THÔ + VẠCH CẢNH BÁO SỌC VÀNG ĐEN & TRẦN CUTAWAY */}
@@ -484,8 +613,8 @@ export function HardwareStoreScene() {
           cutawayInLowAngle
         />
         <ModularWall
-          position={[0.85, 2.7, -2.9]}
-          size={[1.2, 1.0, 0.2]}
+          position={[0.84, 2.7, -2.9]}
+          size={[1.24, 1.0, 0.2]}
           color="#73716b"
           cutawayInLowAngle
         />
@@ -518,7 +647,9 @@ export function HardwareStoreScene() {
           </mesh>
         ))}
 
-        <HardwareInteriorStaticProps />
+        <StaticChunk>
+          <HardwareInteriorStaticProps />
+        </StaticChunk>
         <ModularCeiling position={[0, 3.22, 0]} size={[12.24, 13.24]} />
       </group>
 

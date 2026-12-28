@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Camera, Flashlight, Moon, Sun, Package } from 'lucide-react';
+import { Camera, Flashlight, Gauge, Moon, Package, Sun } from 'lucide-react';
+import { GraphicsQuality } from '../../types/game';
 import { TEST_DB, useGameStore } from '../../store/useGameStore';
 import { useSceneLootStore } from '../../store/useSceneLootStore';
 import { SceneAndLootDebugPanel } from './SceneAndLootDebugPanel';
@@ -11,6 +12,7 @@ const HUD_TITLES: Record<string, { badge: string; title: string }> = {
   hardware_store: { badge: 'GĐ2B', title: 'Prefab #2 — Tiệm Vật Liệu' },
   pharmacy_store: { badge: 'GĐ2B', title: 'Prefab #3 — Hiệu Thuốc Tây' },
   mini_mart: { badge: 'GĐ2B', title: 'Prefab #4 — Siêu Thị Mini' },
+  gas_station: { badge: 'GĐ2C', title: 'Prefab #5 — Trạm Xăng 24H' },
 };
 
 export function DebugHudAndHotbar() {
@@ -18,6 +20,8 @@ export function DebugHudAndHotbar() {
   const lightingMode = useGameStore((s) => s.lightingMode);
   const flashlightOn = useGameStore((s) => s.flashlightOn);
   const fps = useGameStore((s) => s.fps);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const perfStats = useGameStore((s) => s.perfStats);
   const hoveredTarget = useGameStore((s) => s.hoveredTarget);
   const heldDynamicId = useGameStore((s) => s.heldDynamicId);
   const hotbar = useGameStore((s) => s.hotbar);
@@ -27,10 +31,12 @@ export function DebugHudAndHotbar() {
   const inspectCatalogItem = useSceneLootStore((s) => s.inspectCatalogItem);
   const activeScene = useSceneLootStore((s) => s.activeScene);
   const radioOpen = useGameStore((s) => s.radioOpen);
+  const chestOpenId = useGameStore((s) => s.chestOpenId);
 
   const toggleCameraMode = useGameStore((s) => s.toggleCameraMode);
   const toggleLightingMode = useGameStore((s) => s.toggleLightingMode);
   const toggleFlashlight = useGameStore((s) => s.toggleFlashlight);
+  const setGraphicsQuality = useGameStore((s) => s.setGraphicsQuality);
   const selectHotbarSlot = useGameStore((s) => s.selectHotbarSlot);
 
   const [pointerLocked, setPointerLocked] = useState(false);
@@ -49,7 +55,7 @@ export function DebugHudAndHotbar() {
       }
     : null;
   const selectedHotbarItem = hotbar[selectedSlot];
-  const modalOpen = Boolean(inspectItem) || Boolean(inspectCatalogItem) || radioOpen;
+  const modalOpen = Boolean(inspectItem) || Boolean(inspectCatalogItem) || radioOpen || Boolean(chestOpenId);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-4">
@@ -123,6 +129,46 @@ export function DebugHudAndHotbar() {
                 {flashlightOn ? 'ĐANG BẬT' : 'TẮT'}
               </span>
             </button>
+
+            {/* Preset Đồ họa 3 mức + Bộ đo Draw Calls / Chunk gộp thực tế */}
+            <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/90 p-2">
+              <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-zinc-300">
+                  <Gauge className="h-3.5 w-3.5 text-emerald-400" />
+                  Đồ họa (iGPU)
+                </span>
+                <span className="font-mono text-[10px] text-zinc-400">
+                  {perfStats.calls} calls • {(perfStats.triangles / 1000).toFixed(1)}k tris
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['low', 'Thấp'],
+                    ['balanced', 'Cân bằng'],
+                    ['high', 'Cao'],
+                  ] as [GraphicsQuality, string][]
+                ).map(([q, label]) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setGraphicsQuality(q)}
+                    className={`rounded-md border px-1.5 py-1 text-[10px] font-semibold transition ${
+                      graphicsQuality === q
+                        ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-200'
+                        : 'border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {perfStats.mergedMeshes > 0 && (
+                <div className="mt-1 text-right font-mono text-[9px] text-emerald-400/85">
+                  Chunk 8m: gộp {perfStats.mergedMeshes} mesh → {perfStats.chunkMeshes} draw calls
+                </div>
+              )}
+            </div>
           </div>
 
           <SceneAndLootDebugPanel />

@@ -6,10 +6,12 @@ import { GroceryStoreScene } from './components/world/buildings/GroceryStore';
 import { HardwareStoreScene } from './components/world/buildings/HardwareStore';
 import { PharmacyStoreScene } from './components/world/buildings/PharmacyStore';
 import { MiniMartScene } from './components/world/buildings/MiniMart';
+import { GasStationScene } from './components/world/buildings/GasStation';
 import { ChestModal } from './components/ui/ChestModal';
 import { DebugHudAndHotbar } from './components/ui/DebugHudAndHotbar';
 import { InspectModal } from './components/ui/InspectModal';
 import { RadioModal } from './components/ui/RadioModal';
+import { WorldChunkOptimizer } from './engine/WorldChunkManager';
 import { useGameStore } from './store/useGameStore';
 import { useSceneLootStore } from './store/useSceneLootStore';
 
@@ -42,36 +44,60 @@ class SceneErrorBoundary extends Component<
 
 function ActiveWorldScene() {
   const activeScene = useSceneLootStore((s) => s.activeScene);
+  let sceneNode: ReactNode;
   switch (activeScene) {
     case 'test_gym':
-      return <TestGymScene key="test_gym" />;
+      sceneNode = <TestGymScene key="test_gym" />;
+      break;
     case 'hardware_store':
-      return <HardwareStoreScene key="hardware_store" />;
+      sceneNode = <HardwareStoreScene key="hardware_store" />;
+      break;
     case 'pharmacy_store':
-      return <PharmacyStoreScene key="pharmacy_store" />;
+      sceneNode = <PharmacyStoreScene key="pharmacy_store" />;
+      break;
     case 'mini_mart':
-      return <MiniMartScene key="mini_mart" />;
+      sceneNode = <MiniMartScene key="mini_mart" />;
+      break;
+    case 'gas_station':
+      sceneNode = <GasStationScene key="gas_station" />;
+      break;
     case 'grocery_store':
     default:
-      return <GroceryStoreScene key="grocery_store" />;
+      sceneNode = <GroceryStoreScene key="grocery_store" />;
+      break;
   }
+
+  return (
+    <>
+      {sceneNode}
+      <WorldChunkOptimizer activeScene={activeScene} />
+    </>
+  );
 }
 
 export function App() {
   const chestOpenId = useGameStore((s) => s.chestOpenId);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+
+  const dprSetting: [number, number] =
+    graphicsQuality === 'low'
+      ? [0.75, 0.9]
+      : graphicsQuality === 'balanced'
+        ? [1, 1.1]
+        : [1, 1.35];
 
   return (
     <SceneErrorBoundary>
       <div className="relative h-screen w-screen overflow-hidden bg-zinc-900">
         <Canvas
           shadows="soft"
-          dpr={[1, 1.25]}
+          dpr={dprSetting}
           camera={{ fov: 68, near: 0.1, far: 80, position: [0, 2, 10] }}
           gl={{
             antialias: true,
-            powerPreference: 'default',
+            powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.1,
+            toneMappingExposure: 1.05,
           }}
         >
           <color attach="background" args={['#949ea8']} />

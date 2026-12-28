@@ -74,3 +74,22 @@ Tài liệu này ghi cứng toàn bộ thông số đồ họa, ánh sáng, came
 - **Nguyên tắc bảo toàn cho các giai đoạn tiếp theo:**
   - Giữ nguyên kiến trúc, mặt tiền, hệ thống Cutaway góc nhìn 3/4 (`ModularWall` `cutawayInLowAngle` & `UpperCutawayGroup`), hệ thống kệ/tủ 3-slot, static props và `pinnedSlots` manh mối của cả 4 cửa tiệm trên trừ khi có yêu cầu chỉnh sửa trực tiếp.
   - Cấu trúc module hóa tách bạch giữa vỏ kiến trúc (`ModularShell`), kệ/quầy container (`GroceryContainers`, `SpecialtyCounters`) và dữ liệu manifest (`buildingManifests.ts`) sẵn sàng mở rộng cho cơ chế **tương tác di dời / bố trí lại nội thất & gia cố nhà cửa** ở các giai đoạn sau.
+
+---
+
+## 6. Quy Chuẩn Dựng Hình 3D Chi Tiết Giật Cấp (Shape Layering & Detail Standard)
+
+Mọi model 3D tạo mới hoặc nâng cấp (rương, kệ, cửa, tủ, quầy, thiết bị, vật phẩm, phương tiện) **bắt buộc** giữ nguyên chất liệu **Stylized Matte PBR** (Mục 1) và **60 FPS iGPU** (Mục 2), đồng thời áp dụng nguyên tắc dựng hình giật cấp thay cho khối hộp trơn (blockout):
+
+- **4 Kỹ thuật dựng hình bắt buộc cho đồ tương tác (Hero / Interactive Props):**
+  1. **Giật cấp 2 lớp (Stepped Silhouettes):** Mặt bàn, nóc tủ, nắp rương, mặt ngăn kéo, khung cửa và chụp đèn luôn chia ít nhất 2 lớp giật cấp (ví dụ: mặt chính + phào đỡ dưới, nắp viền + gờ nổi trên, pano âm sâu giữa khung đố).
+  2. **Khung viền & Phụ kiện kim loại (Trims & Hardware):** Thêm nẹp khuôn bao 2 mặt cho cửa, khung nhôm 4 cạnh cho cánh kính (tuyệt đối không để tấm kính trơn bay lơ lửng), bo góc kim loại, ke góc, thanh giằng chéo chữ X cho kệ sắt, đế chân cao su/đế sắt chống ẩm nâng khỏi mặt sàn.
+  3. **Khớp nối & Chi tiết cơ học thực (Mechanical Affordance):** Cửa và nắp mở bắt buộc có **trụ bản lề** đặt đúng mép xoay; ngăn kéo trượt có **ray trượt kim loại** + vách đủ 5 mặt; tay nắm/quai xách dựng tối thiểu 2–3 mảnh (đế ốp + trụ đỡ + thanh nắm) kèm ổ khóa nhỏ nếu là tủ/quầy/rương; máy móc có lưới loa/khe tản nhiệt nổi, nút bấm và kim/đèn hiển thị gắn trực tiếp với state thực.
+  4. **Lòng rỗng có chiều sâu (Interior Depth):** Rương chứa đồ, tủ đông, ngăn kéo và hốc mặt máy dựng 4 vách + đáy tối màu (`#2c1d14` / `#181a1d`) để khi mở ra nhìn rõ độ sâu bên trong.
+
+- **Phân tầng ngân sách Mesh để bảo toàn 60 FPS trên iGPU:**
+  - **Tầng 1 — Đồ tương tác / Hero Props** (Rương, Quầy thu ngân, Radio, Cửa, Tủ mát, Xe máy, Bàn kiểm chứng): `15 – 45 mesh/món`, dùng **1 Static/Kinematic Collider đơn giản** (`CuboidCollider`), không thêm `castShadow` cho phụ kiện nhỏ li ti (chỉ bật `castShadow` cho thân/khối lớn).
+  - **Tầng 2 — Kệ lặp & Vật phẩm Loot trên slot** (`RetailShelfUnit`, `CatalogItemVisual`): giữ tinh gọn (`4 – 8 mesh/vật phẩm` trên slot, `20 – 32 mesh/kệ`), tái sử dụng `getMatteSurfaceTexture(...)` từ cache `proceduralTextures.ts`, không tạo texture hay geometry động trong `useFrame`.
+- **Kỷ luật tọa độ & Pivot khi ghép `<group>`:**
+  - Tuyệt đối không lặp `position` 2 lần ở cả `<RigidBody>` lẫn `<group>` con bên trong.
+  - Khi nâng cấp hình khối các Fixture/Container đã khóa (Kệ, Bàn, Quầy, Tủ), **bắt buộc giữ nguyên cao độ mặt đặt đồ (`y`) và `CuboidCollider`** để không làm lún hoặc bay lơ lửng các `SlotLootNode` và vật phẩm đang đặt sẵn.

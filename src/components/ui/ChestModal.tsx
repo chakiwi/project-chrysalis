@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { ChestItem, HotbarItem } from '../../types/game';
+import { Package, X } from 'lucide-react';
+import { ChestItem } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 
 interface ChestModalProps {
@@ -21,30 +21,28 @@ export function ChestModal({ chestId }: ChestModalProps) {
   const chestOpenId = useGameStore((s) => s.chestOpenId);
   const closeChest = useGameStore((s) => s.closeChest);
   const transferChestItem = useGameStore((s) => s.transferChestItem);
-  const pushToast = useGameStore((s) => s.pushToast);
 
-  if (!chest || chestOpenId !== chestId) return null;
+  const isVisible = Boolean(chest && chestOpenId === chestId);
 
   // Khóa chuột khi UI mở (thoát pointer lock nếu đang FPS)
   useEffect(() => {
+    if (!isVisible) return;
     if (document.pointerLockElement) document.exitPointerLock();
-    return () => {};
-  }, [chestId, chestOpenId]);
-
-  const handleClose = () => {
-    closeChest();
-  };
-
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' || e.key === 'e' || e.key === 'E') {
-      handleClose();
-    }
-  };
+  }, [isVisible, chestId]);
 
   useEffect(() => {
+    if (!isVisible) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+        closeChest();
+      }
+    };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isVisible, closeChest]);
+
+  if (!isVisible || !chest) return null;
 
   const chestItems: ChestItem[] = chest.items;
   const maxSlots = chest.maxSlots;
@@ -56,16 +54,10 @@ export function ChestModal({ chestId }: ChestModalProps) {
         key={item ? item.instanceId : `empty-${index}`}
         type="button"
         onClick={() => {
-          if (isChest) {
-            // Click món trong rương → chuyển sang túi đồ
-            if (item) transferChestItem(chestId, index, true);
-          } else {
-            // Click món trong túi đồ → chuyển sang rương
-            if (item) transferChestItem(chestId, index, false);
-          }
+          if (item) transferChestItem(chestId, index, isChest);
         }}
         disabled={!item}
-        className={`flex flex-col items-center justify-center gap-1.5 w-20 h-24 rounded-xl border-2 p-1.5 text-center transition-all duration-150 ${
+        className={`flex h-24 w-20 flex-col items-center justify-center gap-1.5 rounded-xl border-2 p-1.5 text-center transition-all duration-150 ${
           !item
             ? 'border-zinc-800/50 bg-zinc-900/50 text-zinc-500'
             : isSelectedHotbar
@@ -75,10 +67,13 @@ export function ChestModal({ chestId }: ChestModalProps) {
       >
         {item ? (
           <>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15"
+              style={{ backgroundColor: `${item.color}33` }}
+            >
               <span className="text-xs font-bold">{item.iconLabel}</span>
             </div>
-            <div className="text-[10px] font-medium leading-tight">{item.name}</div>
+            <div className="line-clamp-2 text-[10px] font-medium leading-tight">{item.name}</div>
           </>
         ) : (
           <div className="text-[10px] text-zinc-500">Trống</div>
@@ -90,7 +85,7 @@ export function ChestModal({ chestId }: ChestModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-      onClick={handleClose}
+      onClick={closeChest}
     >
       <div
         className="relative flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950 shadow-2xl"
@@ -100,10 +95,10 @@ export function ChestModal({ chestId }: ChestModalProps) {
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/80 px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
-              <X className="h-4 w-4" />
+              <Package className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-zinc-100">Rương Gỗ</h2>
+              <h2 className="text-sm font-bold text-zinc-100">Rương Chứa Đồ Tiếp Tế</h2>
               <p className="text-[10px] text-zinc-400">
                 {chestItems.length}/{maxSlots} ô
               </p>
@@ -111,7 +106,7 @@ export function ChestModal({ chestId }: ChestModalProps) {
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={closeChest}
             className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
@@ -120,43 +115,43 @@ export function ChestModal({ chestId }: ChestModalProps) {
 
         {/* 2 CỘT SONG SONG */}
         <div className="flex flex-1 overflow-hidden">
-          {/* CỘT TRÁI: KHO CỦA RƯỜNG */}
-          <div className="flex flex-col border-r border-zinc-800/50 bg-zinc-900/40 p-3 w-1/2">
-            <div className="flex items-center justify-between mb-2 border-b border-zinc-800/30 pb-1">
-              <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+          {/* CỘT TRÁI: KHO CỦA RƯƠNG */}
+          <div className="flex w-1/2 flex-col border-r border-zinc-800/50 bg-zinc-900/40 p-3">
+            <div className="mb-2 flex items-center justify-between border-b border-zinc-800/30 pb-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Rương chứa đồ
               </span>
-              <span className="text-[10px] text-zinc-500">{chestItems.length}/{maxSlots}</span>
+              <span className="text-[10px] text-zinc-500">
+                {chestItems.length}/{maxSlots}
+              </span>
             </div>
-            <div className="grid grid-cols-4 gap-2 overflow-y-auto max-h-[400px] pr-1">
-              {Array.from({ length: maxSlots }).map((_, i) => (
+            <div className="grid max-h-[400px] grid-cols-4 gap-2 overflow-y-auto pr-1">
+              {Array.from({ length: maxSlots }).map((_, i) =>
                 renderSlot(chestItems[i] ?? null, i, true)
-              ))}
+              )}
             </div>
             {chestItems.length === 0 && (
-              <div className="mt-4 flex h-32 items-center justify-center rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 text-xs text-zinc-500">
+              <div className="mt-4 flex h-24 items-center justify-center rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 text-xs text-zinc-500">
                 Rương đang trống
               </div>
             )}
           </div>
 
           {/* CỘT PHẢI: TÚI ĐỒ NGƯỜI CHƠI */}
-          <div className="flex flex-col p-3 w-1/2">
-            <div className="flex items-center justify-between mb-2 border-b border-zinc-800/30 pb-1">
-              <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+          <div className="flex w-1/2 flex-col p-3">
+            <div className="mb-2 flex items-center justify-between border-b border-zinc-800/30 pb-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
                 Hành trang
               </span>
               <span className="text-[10px] text-zinc-500">
                 {hotbar.filter(Boolean).length}/5
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-2 overflow-y-auto max-h-[400px] pr-1">
-              {hotbar.map((item, i) => (
-                renderSlot(item ?? null, i, false)
-              ))}
+            <div className="grid max-h-[400px] grid-cols-5 gap-2 overflow-y-auto pr-1">
+              {hotbar.map((item, i) => renderSlot(item ?? null, i, false))}
             </div>
             {hotbar.every((s) => s === null) && (
-              <div className="mt-4 flex h-32 items-center justify-center rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 text-xs text-zinc-500">
+              <div className="mt-4 flex h-24 items-center justify-center rounded-lg border border-dashed border-zinc-800 bg-zinc-900/30 text-xs text-zinc-500">
                 Túi đồ đang trống
               </div>
             )}

@@ -11,6 +11,7 @@ import {
 import { useGameStore } from '../../../store/useGameStore';
 import { useSceneLootStore } from '../../../store/useSceneLootStore';
 import { SlotLootNode } from './CatalogItemMesh';
+import { StaticChunk } from '../../../engine/WorldChunkManager';
 
 /**
  * 1. Bàn Cưa & Trạm Gia Công Cơ Khí (Tiệm Vật Liệu Xây Dựng)
@@ -31,6 +32,7 @@ export function WorkbenchSawTable({
   return (
     <RigidBody type="fixed" position={position} rotation={[0, rotationY, 0]} colliders={false}>
       <CuboidCollider args={[1.15, 0.45, 0.46]} position={[0, 0.45, 0]} />
+      <StaticChunk>
       {/* Mặt gỗ ván dày & mâm sắt tầng dưới */}
       <mesh position={[0, 0.88, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.3, 0.07, 0.92]} />
@@ -99,6 +101,8 @@ export function WorkbenchSawTable({
         </mesh>
       </group>
 
+      </StaticChunk>
+
       {slots.map((slot) => (
         <SlotLootNode key={slot.slotId} slot={slot} />
       ))}
@@ -121,6 +125,7 @@ export function WorkbenchPegboard({
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
+      <StaticChunk>
       {/* Tấm bảng lỗ gỗ ép khung sắt */}
       <mesh>
         <boxGeometry args={[2.05, 0.96, 0.04]} />
@@ -190,6 +195,7 @@ export function WorkbenchPegboard({
           <meshStandardMaterial color="#d9a12b" roughness={0.65} />
         </mesh>
       </group>
+      </StaticChunk>
     </group>
   );
 }
@@ -234,6 +240,7 @@ export function HardwareRusticCounter({
     <RigidBody type="fixed" position={position} rotation={[0, rotationY, 0]} colliders={false}>
       <CuboidCollider args={[0.96, 0.48, 0.4]} position={[0, 0.48, 0]} />
 
+      <StaticChunk>
       {/* Mặt bàn gỗ dày thô mộc + Nẹp góc sắt V quanh mép bàn */}
       <mesh position={[0, 0.94, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.92, 0.07, 0.8]} />
@@ -292,6 +299,8 @@ export function HardwareRusticCounter({
         <cylinderGeometry args={[0.045, 0.045, 0.13, 10]} />
         <meshStandardMaterial map={metalTex} color="#525a61" metalness={0.45} roughness={0.65} />
       </mesh>
+
+      </StaticChunk>
 
       {/* Slot ghim cố định Sổ Kế Toán + Hộc Gầm Quầy */}
       <SlotLootNode slot={topSlot} />
@@ -387,6 +396,7 @@ export function PharmacyGlassCounter({
       <CuboidCollider args={[1.45, 0.49, 0.37]} position={[0, 0.49, 0]} />
       <CuboidCollider args={[0.36, 0.49, 0.65]} position={[-1.45, 0.49, 0.92]} />
 
+      <StaticChunk>
       {/* --- CÁNH CHÍNH DÀI 2.9m --- */}
       <mesh position={[0, 0.29, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.9, 0.58, 0.72]} />
@@ -516,6 +526,8 @@ export function PharmacyGlassCounter({
         </mesh>
       </group>
 
+      </StaticChunk>
+
       {topSlots.map((slot) => (
         <SlotLootNode key={slot.slotId} slot={slot} />
       ))}
@@ -596,6 +608,7 @@ export function MedicineDrawerCabinet({
     <RigidBody type="fixed" position={position} rotation={[0, rotationY, 0]} colliders={false}>
       <CuboidCollider args={[w / 2, 1.0, d / 2]} position={[0, 1.0, 0]} />
 
+      <StaticChunk>
       {/* Bệ ngăn kéo dược phẩm chia ô nhỏ 4x3 tầng dưới (12 ngăn kéo có nhãn trắng đặc trưng) */}
       <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
         <boxGeometry args={[w, 0.72, d]} />
@@ -654,6 +667,8 @@ export function MedicineDrawerCabinet({
           <meshStandardMaterial color="#d97538" roughness={0.8} />
         </mesh>
       </group>
+
+      </StaticChunk>
 
       {/* Khối tủ ngăn kéo chia ô áp sát trần (chỉ hiện đầy đủ hoặc hạ gọn khi tallToCeiling) */}
       {tallToCeiling && (
@@ -722,6 +737,7 @@ export function MiniMartCheckoutCounter({
       <CuboidCollider args={[1.38, 0.48, 0.39]} position={[0, 0.48, 0]} />
       <CuboidCollider args={[0.36, 0.48, 0.62]} position={[1.32, 0.48, -0.82]} />
 
+      <StaticChunk>
       {/* Thân quầy chính dài 2.76m với sọc thương hiệu Xanh Dương - Cam */}
       <mesh position={[0, 0.46, 0.02]} castShadow receiveShadow>
         <boxGeometry args={[2.76, 0.9, 0.72]} />
@@ -806,6 +822,8 @@ export function MiniMartCheckoutCounter({
           </group>
         ))}
       </group>
+
+      </StaticChunk>
 
       {underCounterSlots.map((slot) => (
         <SlotLootNode key={slot.slotId} slot={slot} />

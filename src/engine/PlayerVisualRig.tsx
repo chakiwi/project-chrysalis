@@ -43,6 +43,7 @@ export function PlayerVisualRig({
   const cameraMode = useGameStore((s) => s.cameraMode);
   const lightingMode = useGameStore((s) => s.lightingMode);
   const flashlightOn = useGameStore((s) => s.flashlightOn);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
   const hotbar = useGameStore((s) => s.hotbar);
   const selectedSlot = useGameStore((s) => s.selectedSlot);
   const heldDynamicId = useGameStore((s) => s.heldDynamicId);
@@ -73,10 +74,11 @@ export function PlayerVisualRig({
         angle={0.54}
         penumbra={0.65}
         decay={1.7}
-        castShadow
+        castShadow={flashlightOn && lightingMode === 'night_neon' && graphicsQuality !== 'low'}
         shadow-mapSize-width={512}
         shadow-mapSize-height={512}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.03}
       />
 
       {/* CHẾ ĐỘ FPS — TAY TRÁI (TAY PHỤ): Luôn cầm Đèn Pin ở góc dưới bên trái */}

@@ -12,6 +12,9 @@ interface RollerShutterProps {
   width?: number;
   height?: number;
   switchOffsetZ?: number;
+  switchSide?: 'left' | 'right';
+  label?: string;
+  switchLabel?: string;
 }
 
 const SLAT_COUNT = 15;
@@ -28,6 +31,9 @@ export function RollerShutter({
   width = 3.8,
   height = 2.55,
   switchOffsetZ = -0.14,
+  switchSide = 'right',
+  label = 'Cửa Cuốn Sắt Mặt Tiền',
+  switchLabel = 'Công Tắc Cửa Cuốn Mặt Tiền',
 }: RollerShutterProps) {
   const isOpen = useSceneLootStore((s) => Boolean(s.fixtures[fixtureId]));
   const hoveredId = useGameStore((s) => s.hoveredTarget?.id);
@@ -99,12 +105,13 @@ export function RollerShutter({
   });
 
   const switchId = `${fixtureId}_switch`;
+  const switchX = switchSide === 'left' ? -(width / 2 + 0.22) : width / 2 + 0.22;
   const isHovered = hoveredId === fixtureId || hoveredId === switchId;
   const interactData = {
     interactTarget: {
       id: fixtureId,
-      label: 'Cửa Cuốn Sắt Mặt Tiền',
-      actionHint: `Nhấn [E] để ${isOpen ? 'hạ đóng' : 'cuộn mở'} Cửa Cuốn Sắt`,
+      label,
+      actionHint: `Nhấn [E] để ${isOpen ? 'hạ đóng' : 'cuộn mở'} ${label}`,
       kind: 'toggle_fixture' as const,
       payload: { fixtureId },
     },
@@ -168,12 +175,12 @@ export function RollerShutter({
 
         {/* Hộp công tắc bấm tường 2 mặt nhô hẳn khỏi bề dày tường + vùng đệm Hitbox rộng cho góc nhìn 3/4 */}
         <group
-          position={[width / 2 + 0.22, 1.22, switchOffsetZ]}
+          position={[switchX, 1.22, switchOffsetZ]}
           userData={{
             interactTarget: {
               id: switchId,
-              label: 'Công Tắc Cửa Cuốn Mặt Tiền',
-              actionHint: `Nhấn [E] để ${isOpen ? 'hạ đóng' : 'cuộn mở'} Cửa Cuốn Sắt`,
+              label: switchLabel,
+              actionHint: `Nhấn [E] để ${isOpen ? 'hạ đóng' : 'cuộn mở'} ${label}`,
               kind: 'toggle_fixture',
               payload: { fixtureId },
             },

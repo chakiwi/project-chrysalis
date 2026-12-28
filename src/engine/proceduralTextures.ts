@@ -111,7 +111,7 @@ export function getConcreteTileTextures(repeatCount = 15): {
   return { map, bumpMap };
 }
 
-export type SurfaceGrainStyle = 'cardboard' | 'wood' | 'metal' | 'plastic_matte';
+export type SurfaceGrainStyle = 'cardboard' | 'wood' | 'metal' | 'plastic_matte' | 'concrete';
 
 export function getMatteSurfaceTexture(style: SurfaceGrainStyle): THREE.CanvasTexture {
   const key = `surface_${style}`;

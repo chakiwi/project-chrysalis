@@ -39,6 +39,9 @@ export function PlayerController({
   const tempVecA = useMemo(() => new THREE.Vector3(), []);
   const tempVecB = useMemo(() => new THREE.Vector3(), []);
   const leftSideVec = useMemo(() => new THREE.Vector3(), []);
+  const tempEuler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), []);
+  const tempOffset = useMemo(() => new THREE.Vector3(), []);
+  const tempAimHit = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
     const body = bodyRef.current;
@@ -102,16 +105,15 @@ export function PlayerController({
       const bobY = playerRuntime.isMoving ? Math.sin(headBobClock.current) * 0.038 : 0;
       const bobX = playerRuntime.isMoving ? Math.cos(headBobClock.current * 0.5) * 0.022 : 0;
 
-      perspCam.quaternion.setFromEuler(
-        new THREE.Euler(lookAngles.current.pitch, lookAngles.current.yaw, 0, 'YXZ')
-      );
+      tempEuler.set(lookAngles.current.pitch, lookAngles.current.yaw, 0, 'YXZ');
+      perspCam.quaternion.setFromEuler(tempEuler);
       perspCam.position.set(pos.x + bobX, pos.y + 1.56 + bobY, pos.z);
 
       const lookDir = tempVecB.set(0, 0, -1).applyQuaternion(perspCam.quaternion).normalize();
       if (Math.abs(lookDir.x) + Math.abs(lookDir.z) > 0.001) {
         playerRuntime.forward.set(lookDir.x, 0, lookDir.z).normalize();
       }
-      playerRuntime.throwDirection.copy(lookDir).add(new THREE.Vector3(0, 0.1, 0)).normalize();
+      playerRuntime.throwDirection.copy(lookDir); playerRuntime.throwDirection.y += 0.1; playerRuntime.throwDirection.normalize();
       playerRuntime.holdPoint.copy(perspCam.position).addScaledVector(lookDir, 1.45);
       playerRuntime.holdPoint.y = Math.max(0.45, playerRuntime.holdPoint.y - 0.12);
 
@@ -137,9 +139,8 @@ export function PlayerController({
 
       // Luồng sáng đèn pin xuất phát từ phía tay trái (-0.2m X)
       if (spotLightRef.current) {
-        spotLightRef.current.position
-          .copy(perspCam.position)
-          .add(new THREE.Vector3(-0.2, -0.15, 0).applyQuaternion(perspCam.quaternion));
+        tempOffset.set(-0.2, -0.15, 0).applyQuaternion(perspCam.quaternion);
+        spotLightRef.current.position.copy(perspCam.position).add(tempOffset);
         spotTarget.position.copy(perspCam.position).addScaledVector(lookDir, 8);
         spotTarget.updateMatrixWorld();
       }
@@ -161,10 +162,9 @@ export function PlayerController({
       perspCam.lookAt(pos.x, pos.y + 0.85, pos.z);
 
       raycaster.setFromCamera(mouseNdc.current, perspCam);
-      const aimHit = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(aimPlane, aimHit)) {
-        const dx = aimHit.x - pos.x;
-        const dz = aimHit.z - pos.z;
+      if (raycaster.ray.intersectPlane(aimPlane, tempAimHit)) {
+        const dx = tempAimHit.x - pos.x;
+        const dz = tempAimHit.z - pos.z;
         if (dx * dx + dz * dz > 0.04) {
           const targetYaw = Math.atan2(dx, dz);
           playerRuntime.bodyYaw = targetYaw;
@@ -172,10 +172,9 @@ export function PlayerController({
         }
       }
 
-      playerRuntime.throwDirection
-        .copy(playerRuntime.forward)
-        .add(new THREE.Vector3(0, 0.22, 0))
-        .normalize();
+      playerRuntime.throwDirection.copy(playerRuntime.forward);
+      playerRuntime.throwDirection.y += 0.22;
+      playerRuntime.throwDirection.normalize();
       playerRuntime.holdPoint
         .set(pos.x, pos.y + 1.05, pos.z)
         .addScaledVector(playerRuntime.forward, 1.15);

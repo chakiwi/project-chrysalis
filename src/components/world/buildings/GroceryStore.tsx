@@ -55,8 +55,8 @@ export function GroceryStoreScene() {
           cutawayInLowAngle
         />
         <ModularWall
-          position={[1.45, 2.7, -2.4]}
-          size={[1.1, 1.0, 0.2]}
+          position={[1.47, 2.7, -2.4]}
+          size={[1.16, 1.0, 0.2]}
           color="#85827a"
           cutawayInLowAngle
         />
@@ -109,6 +109,7 @@ export function GroceryStoreScene() {
           width={1.2}
           isGlass
           swingSign={1}
+          outerBlockedByFixtureId="roller_shutter"
         />
         <HingedRoomDoor
           fixtureId="backroom_door"

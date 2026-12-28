@@ -11,6 +11,8 @@ import { StorefrontSignage } from './StorefrontSignage';
 
 export function GroceryLightingAndGround() {
   const lightingMode = useGameStore((s) => s.lightingMode);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const shadowsOn = graphicsQuality !== 'low';
   const mainTubeRef = useRef<THREE.SpotLight>(null);
   const mainTubeTarget = useMemo(() => {
     const t = new THREE.Object3D();
@@ -44,7 +46,7 @@ export function GroceryLightingAndGround() {
       <color attach="background" args={[isDay ? '#949ea8' : '#090c12']} />
       <fog attach="fog" args={[isDay ? '#949ea8' : '#090c12', isDay ? 18 : 5.5, isDay ? 54 : 26]} />
 
-      <ambientLight intensity={isDay ? 0.46 : 0.13} color={isDay ? '#dce4ed' : '#2a3547'} />
+      <ambientLight intensity={isDay ? (shadowsOn ? 0.46 : 0.56) : (shadowsOn ? 0.13 : 0.25)} color={isDay ? '#dce4ed' : '#2a3547'} />
       <hemisphereLight
         color={isDay ? '#e2ebf5' : '#26344a'}
         groundColor={isDay ? '#565b61' : '#121010'}
@@ -56,16 +58,17 @@ export function GroceryLightingAndGround() {
           position={[11, 19, 10]}
           color="#f2f6fa"
           intensity={1.35}
-          castShadow
-          shadow-mapSize-width={512}
-          shadow-mapSize-height={512}
+          castShadow={shadowsOn}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
           shadow-camera-near={1}
-          shadow-camera-far={48}
-          shadow-camera-left={-15}
-          shadow-camera-right={15}
-          shadow-camera-top={15}
-          shadow-camera-bottom={-15}
-          shadow-bias={-0.0006}
+          shadow-camera-far={42}
+          shadow-camera-left={-13}
+          shadow-camera-right={13}
+          shadow-camera-top={13}
+          shadow-camera-bottom={-13}
+          shadow-bias={-0.00025}
+          shadow-normalBias={0.035}
         />
       ) : (
         <>
@@ -78,13 +81,18 @@ export function GroceryLightingAndGround() {
             angle={1.24}
             penumbra={0.7}
             decay={1.6}
-            castShadow
+            castShadow={shadowsOn}
             shadow-mapSize-width={512}
             shadow-mapSize-height={512}
-            shadow-bias={-0.0006}
+            shadow-bias={-0.0003}
+            shadow-normalBias={0.03}
           />
-          <pointLight position={[0, 3.1, 7.35]} color="#ffca73" intensity={4.8} distance={8.5} />
-          <pointLight position={[-1.2, 2.8, -4.2]} color="#e8a85a" intensity={2.2} distance={6.0} />
+          {shadowsOn && (
+            <>
+              <pointLight position={[0, 3.1, 7.35]} color="#ffca73" intensity={4.8} distance={8.5} />
+              <pointLight position={[-1.2, 2.8, -4.2]} color="#e8a85a" intensity={2.2} distance={6.0} />
+            </>
+          )}
         </>
       )}
 
@@ -98,7 +106,7 @@ export function GroceryLightingAndGround() {
           <meshStandardMaterial
             color="#fff2d4"
             emissive={isDay ? '#9e9580' : '#ffbf5e'}
-            emissiveIntensity={isDay ? 0.3 : 2.5}
+            emissiveIntensity={isDay ? 0.22 : 1.6}
           />
         </mesh>
       </group>
@@ -125,7 +133,7 @@ export function GroceryLightingAndGround() {
           <planeGeometry args={[10, 12]} />
           <meshStandardMaterial
             map={indoorMap}
-            bumpMap={indoorBump}
+            bumpMap={shadowsOn ? indoorBump : null}
             bumpScale={0.018}
             color="#aba598"
             roughness={0.86}

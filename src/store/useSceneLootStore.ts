@@ -17,10 +17,11 @@ const SCENE_LABELS: Record<ActiveSceneId, string> = {
   hardware_store: 'Scene [3]: Tiệm Vật Liệu Xây Dựng',
   pharmacy_store: 'Scene [4]: Hiệu Thuốc Tây',
   mini_mart: 'Scene [5]: Siêu Thị Mini (Co-op)',
+  gas_station: 'Scene [6]: Trạm Xăng & Tiện Ích 24H',
 };
 
 function buildInitialStoreStates(): Record<StoreSceneId, LootSpawnResult> {
-  const scenes: StoreSceneId[] = ['grocery_store', 'hardware_store', 'pharmacy_store', 'mini_mart'];
+  const scenes: StoreSceneId[] = ['grocery_store', 'hardware_store', 'pharmacy_store', 'mini_mart', 'gas_station'];
   const out = {} as Record<StoreSceneId, LootSpawnResult>;
   for (const sc of scenes) {
     const manifest = getManifestForScene(sc)!;
@@ -28,6 +29,15 @@ function buildInitialStoreStates(): Record<StoreSceneId, LootSpawnResult> {
     out[sc] = spawnBuildingLoot(manifest.buildingId, seed, manifest.slots);
   }
   return out;
+}
+
+function buildSlotLookup(instances: SpawnedLootInstance[]): Record<string, SpawnedLootInstance> {
+  const map: Record<string, SpawnedLootInstance> = {};
+  for (let i = 0; i < instances.length; i++) {
+    const inst = instances[i];
+    if (inst.slotId) map[inst.slotId] = inst;
+  }
+  return map;
 }
 
 const initialMap = buildInitialStoreStates();
@@ -40,6 +50,7 @@ interface SceneAndLootState {
 
   seed: number;
   lootInstances: SpawnedLootInstance[];
+  slotLookup: Record<string, SpawnedLootInstance>;
   totalSlots: number;
   filledSlots: number;
   pinnedCount: number;
@@ -68,6 +79,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
 
   seed: startData.seed,
   lootInstances: startData.instances,
+  slotLookup: buildSlotLookup(startData.instances),
   totalSlots: startData.totalSlots,
   filledSlots: startData.filledSlots,
   pinnedCount: startData.pinnedCount,
@@ -75,11 +87,12 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
   fixtures: {
     roller_shutter: true, front_glass_door: false, fridge_door: false, cashier_drawer: false, backroom_door: false, backroom_lamp: true,
     hw_roller_shutter: true, hw_side_door: false, hw_back_door: false, hw_cashier_drawer: false, hw_work_lamp: true,
-    ph_roller_shutter: true, ph_front_door: false, ph_back_door: false, ph_counter_drawer: false, ph_vaccine_fridge: false, ph_desk_lamp: true,
+    ph_roller_shutter: true, ph_roller_shutter_window: true, ph_front_door: false, ph_back_door: false, ph_counter_drawer: false, ph_vaccine_fridge: false, ph_desk_lamp: true,
     mm_front_shutter: true, mm_rear_shutter: true, mm_front_sliding_door: false, mm_front_door_l: false, mm_front_door_r: false,
     mm_warehouse_door_l: false, mm_warehouse_door_r: false, mm_loading_door: false,
     mm_cooler_a: false, mm_cooler_b: false, mm_cooler_c: false, mm_cooler_d: false, mm_cooler_e: false,
     mm_chest_freezer: false, mm_cashier_drawer: false, mm_office_lamp: true,
+    gs_shutter_window: true, gs_shutter_door: true, gs_front_door: false, gs_back_door: false, gs_fridge_a: false, gs_fridge_b: false, gs_vending_01: false, gs_cashier_drawer: false, gs_office_lamp: true,
   },
   inspectCatalogItem: null,
 
@@ -113,6 +126,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
         buildingCache: updatedCache,
         seed: targetData.seed,
         lootInstances: targetData.instances,
+        slotLookup: buildSlotLookup(targetData.instances),
         totalSlots: targetData.totalSlots,
         filledSlots: targetData.instances.filter((i) => i.slotId !== null).length,
         pinnedCount: targetData.pinnedCount,
@@ -136,6 +150,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
     set({
       seed: res.seed,
       lootInstances: res.instances,
+      slotLookup: buildSlotLookup(res.instances),
       totalSlots: res.totalSlots,
       filledSlots: res.filledSlots,
       pinnedCount: res.pinnedCount,
@@ -188,6 +203,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
     const nextList = state.lootInstances.filter((i) => i.instanceId !== instanceId);
     set({
       lootInstances: nextList,
+      slotLookup: buildSlotLookup(nextList),
       filledSlots: nextList.filter((i) => i.slotId !== null).length,
     });
     return true;
@@ -195,7 +211,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
 
   placeHotbarOnGrocerySlot: (slotId) => {
     const state = get();
-    if (state.lootInstances.some((i) => i.slotId === slotId)) return false;
+    if (state.slotLookup[slotId]) return false;
 
     const game = useGameStore.getState();
     const current = game.hotbar[game.selectedSlot];
@@ -213,6 +229,7 @@ export const useSceneLootStore = create<SceneAndLootState>((set, get) => ({
     ];
     set({
       lootInstances: nextList,
+      slotLookup: buildSlotLookup(nextList),
       filledSlots: nextList.filter((i) => i.slotId !== null).length,
     });
     game.pushToast(`Đã xếp "${current.name}" lên ngăn kệ.`);

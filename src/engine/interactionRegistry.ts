@@ -26,14 +26,19 @@ export function resolveInteractTarget(obj: THREE.Object3D | null): InteractionTa
   return null;
 }
 
+const CENTER_NDC = new THREE.Vector2(0, 0);
 const fanOrigin = new THREE.Vector3();
 const fanDir = new THREE.Vector3();
 const playerRefPt = new THREE.Vector3();
+const childWorldPos = new THREE.Vector3();
+const nearbyTargets: THREE.Object3D[] = [];
 const FAN_HEIGHTS = [1.26, 0.92, 0.42, 1.62];
 const FAN_YAW_OFFSETS = [0, -0.2, 0.2];
+const BROADPHASE_RADIUS_SQ = 7.5 * 7.5;
 
 /**
  * Quét mục tiêu tương tác cho cả FPS (tâm màn hình) và 3/4 (tia chuột + chùm tia đa độ cao trước mặt nhân vật).
+ * Tối ưu Broadphase Distance Filter + 0 cấp phát Vector mới mỗi nhịp 20Hz.
  */
 export function scanInteractableTarget(
   raycaster: THREE.Raycaster,
@@ -45,18 +50,40 @@ export function scanInteractableTarget(
 ): InteractionTarget | null {
   const root = playerRuntime.interactablesRoot;
   if (!root) return null;
-  const targets = root.children;
+
   playerRefPt.set(playerPos.x, playerPos.y + 1.05, playerPos.z);
 
+  nearbyTargets.length = 0;
+  const allChildren = root.children;
+  for (let i = 0; i < allChildren.length; i++) {
+    const ch = allChildren[i];
+    if (!ch.visible) continue;
+    ch.getWorldPosition(childWorldPos);
+    const isOriginWrapper =
+      Math.abs(childWorldPos.x) < 0.01 &&
+      Math.abs(childWorldPos.y) < 0.01 &&
+      Math.abs(childWorldPos.z) < 0.01;
+    if (isOriginWrapper) {
+      nearbyTargets.push(ch);
+    } else {
+      const dx = childWorldPos.x - playerPos.x;
+      const dz = childWorldPos.z - playerPos.z;
+      if (dx * dx + dz * dz <= BROADPHASE_RADIUS_SQ) {
+        nearbyTargets.push(ch);
+      }
+    }
+  }
+  if (nearbyTargets.length === 0) return null;
+
   if (cameraMode === 'fps') {
-    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    raycaster.setFromCamera(CENTER_NDC, camera);
     raycaster.far = 3.15;
   } else {
     raycaster.setFromCamera(mouseNdc, camera);
     raycaster.far = 20;
   }
 
-  const primaryHits = raycaster.intersectObjects(targets, true);
+  const primaryHits = raycaster.intersectObjects(nearbyTargets, true);
   for (const hit of primaryHits) {
     const candidate = resolveInteractTarget(hit.object);
     if (!candidate || (candidate.kind === 'pickup_dynamic' && candidate.id === heldDynamicId)) {
@@ -68,7 +95,6 @@ export function scanInteractableTarget(
     }
   }
 
-  // Fallback thông minh cho góc nhìn 3/4: quét chùm tia đa độ cao (từ gầm quầy 0.4m tới công tắc tường 1.3m & kệ cao 1.6m)
   if (cameraMode === 'low_angle') {
     raycaster.far = 2.45;
     for (const hOffset of FAN_HEIGHTS) {
@@ -79,7 +105,7 @@ export function scanInteractableTarget(
           .applyAxisAngle(THREE.Object3D.DEFAULT_UP, yawDelta)
           .normalize();
         raycaster.set(fanOrigin, fanDir);
-        const hits = raycaster.intersectObjects(targets, true);
+        const hits = raycaster.intersectObjects(nearbyTargets, true);
         for (const hit of hits) {
           const candidate = resolveInteractTarget(hit.object);
           if (candidate && candidate.id !== heldDynamicId) {

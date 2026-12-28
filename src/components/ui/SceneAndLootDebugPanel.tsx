@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Cross, Dices, FlaskConical, Hammer, ShoppingCart } from 'lucide-react';
+import { Building2, Cross, Dices, FlaskConical, Fuel, Hammer, ShoppingCart } from 'lucide-react';
 import { ActiveSceneId } from '../../types/game';
 import { useSceneLootStore } from '../../store/useSceneLootStore';
 import { playSoftClick } from '../../engine/soundFx';
@@ -14,7 +14,8 @@ const SCENE_OPTIONS: {
   { id: 'grocery_store', shortLabel: '2. Tạp Hóa', Icon: Building2 },
   { id: 'hardware_store', shortLabel: '3. Vật Liệu', Icon: Hammer },
   { id: 'pharmacy_store', shortLabel: '4. Hiệu Thuốc', Icon: Cross },
-  { id: 'mini_mart', shortLabel: '5. Siêu Thị Mini (Co-op 2x)', Icon: ShoppingCart, spanFull: true },
+  { id: 'mini_mart', shortLabel: '5. Siêu Thị Mini', Icon: ShoppingCart },
+  { id: 'gas_station', shortLabel: '6. Trạm Xăng 24H', Icon: Fuel },
 ];
 
 export function SceneAndLootDebugPanel() {
@@ -43,7 +44,7 @@ export function SceneAndLootDebugPanel() {
   return (
     <div className="mt-2.5 border-t border-zinc-800/90 pt-2.5 text-xs">
       <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-        <span>Scene Switcher (GĐ1 ↔ 4 Prefab GĐ2)</span>
+        <span>Scene Switcher (GĐ1 ↔ 5 Prefab GĐ2)</span>
       </div>
 
       <div className="grid grid-cols-2 gap-1.5">

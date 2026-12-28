@@ -3,6 +3,7 @@ import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { PlayerController } from '../../../engine/PlayerController';
 import { playerRuntime } from '../../../engine/interactionRegistry';
+import { StaticChunk } from '../../../engine/WorldChunkManager';
 import { MINIMART_CONTAINERS } from '../../../engine/buildingManifests';
 import { getMatteSurfaceTexture } from '../../../engine/proceduralTextures';
 import {
@@ -720,7 +721,9 @@ export function MiniMartScene() {
         nightTubeIntensity={31}
         auxNightLights={AUX_NIGHT_LIGHTS}
       />
-      <MiniMartExteriorProps />
+      <StaticChunk>
+        <MiniMartExteriorProps />
+      </StaticChunk>
       <PlayerController spawnPosition={[-0.5, 0.5, 11.8]} />
 
       {/* KẾT CẤU TƯỜNG 16m x 16m + VÁCH KÍNH CƯỜNG LỰC MẶT TIỀN LỚN + TRẦN CUTAWAY */}
@@ -813,7 +816,9 @@ export function MiniMartScene() {
           </group>
         ))}
 
-        <MiniMartInteriorStaticProps />
+        <StaticChunk>
+          <MiniMartInteriorStaticProps />
+        </StaticChunk>
         <ModularCeiling position={[0, 3.22, 0]} size={[16.24, 16.24]} />
       </group>
 

@@ -3,6 +3,7 @@ import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { PlayerController } from '../../../engine/PlayerController';
 import { playerRuntime } from '../../../engine/interactionRegistry';
+import { StaticChunk } from '../../../engine/WorldChunkManager';
 import { PHARMACY_CONTAINERS } from '../../../engine/buildingManifests';
 import { getMatteSurfaceTexture } from '../../../engine/proceduralTextures';
 import {
@@ -544,7 +545,9 @@ export function PharmacyStoreScene() {
         nightTubeIntensity={30}
         auxNightLights={AUX_NIGHT_LIGHTS}
       />
-      <PharmacyExteriorProps />
+      <StaticChunk>
+        <PharmacyExteriorProps />
+      </StaticChunk>
       <PlayerController spawnPosition={[-1.5, 0.5, 9.6]} />
 
       {/* KẾT CẤU TƯỜNG Y TẾ TRẮNG - XANH LÁ & TRẦN CUTAWAY THÔNG MINH */}
@@ -588,10 +591,10 @@ export function PharmacyStoreScene() {
           color="#e8f4f0"
           cutawayInLowAngle
         />
-        {/* Tường lanh-tô trên cửa cuốn & vách kính (ẩn sạch ở góc 3/4) */}
+        {/* Tường lanh-tô trên cửa cuốn & vách kính khớp khít X ∈ [-3.9, 4.3] */}
         <ModularWall
-          position={[-0.1, 2.85, 5.88]}
-          size={[8.8, 0.7, 0.18]}
+          position={[0.2, 2.85, 5.88]}
+          size={[8.2, 0.7, 0.18]}
           color="#16805c"
           cutawayInLowAngle
         />
@@ -612,7 +615,7 @@ export function PharmacyStoreScene() {
             <meshStandardMaterial color="#bce6dc" transparent opacity={0.28} roughness={0.18} />
           </mesh>
           {/* Khung nhôm dọc chia ô vách kính + Decal chữ thập & giờ mở cửa */}
-          {[-0.8, 0.8, 2.4].map((mx, idx) => (
+          {[0.7, 1.9, 3.1].map((mx, idx) => (
             <mesh key={idx} position={[mx, 1.62, 5.86]}>
               <boxGeometry args={[0.05, 1.8, 0.07]} />
               <meshStandardMaterial map={metalTex} color="#cad6d2" metalness={0.45} roughness={0.5} />
@@ -645,17 +648,35 @@ export function PharmacyStoreScene() {
           </mesh>
         </UpperCutawayGroup>
 
-        <PharmacyInteriorStaticProps />
+        <StaticChunk>
+          <PharmacyInteriorStaticProps />
+        </StaticChunk>
         <ModularCeiling position={[0, 3.22, 0]} size={[10.64, 12.24]} />
       </group>
 
       {/* TOÀN BỘ VẬT THỂ & CONTAINER TƯƠNG TÁC */}
       <group ref={interactablesRef}>
+        {/* Cửa cuốn 1: Che phần cửa kính ra vào + ô kính nhỏ, công tắc gắn trụ trắng phải (-4.12) */}
         <RollerShutter
           fixtureId="ph_roller_shutter"
-          position={[-2.2, 0, 6.08]}
-          width={3.4}
+          label="Cửa Cuốn Lối Vào Hiệu Thuốc"
+          switchLabel="Công Tắc Cửa Cuốn Lối Vào"
+          position={[-2.23, 0, 6.08]}
+          width={3.34}
           height={2.55}
+          switchSide="left"
+          switchOffsetZ={-0.18}
+        />
+        {/* Cửa cuốn 2: Che toàn bộ vách kính lớn, công tắc gắn trụ trắng trái (4.47) */}
+        <RollerShutter
+          fixtureId="ph_roller_shutter_window"
+          label="Cửa Cuốn Vách Kính Hiệu Thuốc"
+          switchLabel="Công Tắc Cửa Cuốn Vách Kính"
+          position={[1.95, 0, 6.08]}
+          width={4.6}
+          height={2.55}
+          switchSide="right"
+          switchOffsetZ={-0.18}
         />
         <HingedRoomDoor
           fixtureId="ph_front_door"
@@ -664,6 +685,7 @@ export function PharmacyStoreScene() {
           width={1.24}
           isGlass
           swingSign={1}
+          outerBlockedByFixtureId="ph_roller_shutter"
         />
         <HingedRoomDoor
           fixtureId="ph_back_door"

@@ -6,7 +6,9 @@ import {
   ChestState,
   HotbarItem,
   InteractionTarget,
+  GraphicsQuality,
   LightingMode,
+  RenderPerfStats,
   TestItemDefinition,
   TestItemsDatabase,
 } from '../types/game';
@@ -30,6 +32,8 @@ interface GameState {
   lightingMode: LightingMode;
   flashlightOn: boolean;
   fps: number;
+  graphicsQuality: GraphicsQuality;
+  perfStats: RenderPerfStats;
 
   hoveredTarget: InteractionTarget | null;
   heldDynamicId: string | null;
@@ -60,6 +64,8 @@ interface GameState {
   toggleLightingMode: () => void;
   toggleFlashlight: () => void;
   setFps: (fps: number) => void;
+  setGraphicsQuality: (q: GraphicsQuality) => void;
+  setPerfStats: (stats: RenderPerfStats) => void;
   setHoveredTarget: (target: InteractionTarget | null) => void;
 
   setHeldDynamicId: (id: string | null) => void;
@@ -101,6 +107,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   lightingMode: 'overcast_day',
   flashlightOn: true,
   fps: 60,
+  graphicsQuality: 'balanced',
+  perfStats: { calls: 0, triangles: 0, geometries: 0, mergedMeshes: 0, chunkMeshes: 0 },
 
   hoveredTarget: null,
   heldDynamicId: null,
@@ -139,6 +147,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   toggleFlashlight: () => set((s) => ({ flashlightOn: !s.flashlightOn })),
   setFps: (fps) => set({ fps }),
+  setGraphicsQuality: (graphicsQuality) => set({ graphicsQuality }),
+  setPerfStats: (perfStats) => set({ perfStats }),
   setHoveredTarget: (target) => set({ hoveredTarget: target }),
 
   setHeldDynamicId: (id) => set({ heldDynamicId: id, pendingThrowAction: null }),

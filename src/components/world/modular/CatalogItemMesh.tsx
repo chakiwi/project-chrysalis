@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { CuboidCollider, RapierRigidBody, RigidBody } from '@react-three/rapier';
 import { ContainerSlotSpec, SpawnedLootInstance } from '../../../types/game';
 import { CATALOG_BY_ID } from '../../../engine/lootSpawner';
 import { useGameStore } from '../../../store/useGameStore';
 import { useSceneLootStore } from '../../../store/useSceneLootStore';
 import { CatalogItemVisual } from './CatalogItemVisual';
+import { UNIT_CYL_10_GEO } from '../../../engine/sharedAssets';
 
 /**
  * Hiển thị 1 Slot chuẩn trên Kệ/Tủ: Mesh tĩnh nhẹ (0 chi phí Rapier dynamic) khi có đồ,
  * hoặc ống dẫn hướng Snap mờ khi người chơi đang chọn đồ trên Hotbar.
  */
-export function SlotLootNode({
+export const SlotLootNode = memo(function SlotLootNode({
   slot,
   accessible = true,
 }: {
@@ -18,7 +19,7 @@ export function SlotLootNode({
   accessible?: boolean;
 }) {
   const occupant = useSceneLootStore(
-    useCallback((s) => s.lootInstances.find((i) => i.slotId === slot.slotId) ?? null, [slot.slotId])
+    useCallback((s) => s.slotLookup[slot.slotId] ?? null, [slot.slotId])
   );
   const occupantInstanceId = occupant?.instanceId ?? null;
   const snapTargetId = `snap_${slot.slotId}`;
@@ -85,8 +86,7 @@ export function SlotLootNode({
         },
       }}
     >
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.085, 0.085, 0.11, 12]} />
+      <mesh geometry={UNIT_CYL_10_GEO} position={[0, 0.06, 0]} scale={[0.17, 0.11, 0.17]}>
         <meshStandardMaterial
           color={isHovered ? '#f0b95b' : '#94a3b8'}
           transparent
@@ -96,7 +96,7 @@ export function SlotLootNode({
       </mesh>
     </group>
   );
-}
+});
 
 function DroppedDynamicItem({ inst }: { inst: SpawnedLootInstance }) {
   const rbRef = useRef<RapierRigidBody>(null);

@@ -25,6 +25,8 @@ func _clear() -> void:
 func _spawn_stress_test() -> void:
 	_container = Node3D.new()
 	_container.name = "StressTestGroup"
+	# Đặt cụm Stress Test sang dãy ô đất trống phía Nam qua đường (Z = +16.5, cao độ nền ô đất y = 0.08) để không đè lên Phòng Gym & Tiệm Tạp Hóa!
+	_container.position = Vector3(0.0, 0.08, 16.5)
 	add_child(_container)
 
 	# 1. Tạo 4 vách tường kho lớn quanh biên sân 30x30m

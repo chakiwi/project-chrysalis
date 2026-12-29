@@ -26,6 +26,7 @@ func setup(game_state: GameState) -> void:
 	_shelf_body.add_child(_slots_root)
 
 	_floor_items_root = Node3D.new()
+	_floor_items_root.top_level = true
 	add_child(_floor_items_root)
 
 	_guide_mat_idle = MeshBuilder.get_material("#7dd3fc", 0.85, 0.0, "", "#38bdf8", 0.25, 0.24)
@@ -181,9 +182,11 @@ func _spawn_tin_can(parent: Node3D, inst: Dictionary, pos: Vector3) -> void:
 	var item_node := Node3D.new()
 	item_node.position = pos
 	parent.add_child(item_node)
-	var mats := MeshBuilder.build_tin_can_visual(item_node, str(inst["color"]), str(inst["accentColor"]), true)
-	_item_hover_mats[inst_id] = [mats["body_mat"], mats["label_mat"]]
-	MeshBuilder.add_interact_area(item_node, Vector3(0.18, 0.22, 0.18), Vector3.ZERO, {
+	var holder := Node3D.new()
+	holder.position = Vector3(0.0, -0.08, 0.0) if parent == _slots_root else Vector3.ZERO
+	item_node.add_child(holder)
+	_item_hover_mats[inst_id] = SlotItemVisuals.build_item_visual(holder, inst)
+	MeshBuilder.add_interact_area(item_node, Vector3(0.18, 0.22, 0.18), Vector3(0.0, 0.04, 0.0), {
 		"id": inst_id,
 		"label": str(inst["name"]),
 		"actionHint": "Nhấn [E] để cất \"%s\" vào túi đồ (Hotbar)" % str(inst["name"]),
@@ -203,8 +206,9 @@ func _on_hovered_changed(target: Dictionary) -> void:
 	for inst_id: String in _item_hover_mats.keys():
 		var is_hov: bool = (hov_id == inst_id)
 		var mats: Array = _item_hover_mats[inst_id]
-		MeshBuilder.set_hover_emission(mats[0], is_hov, "#66522e", 0.55)
-		MeshBuilder.set_hover_emission(mats[1], is_hov, "#66522e", 0.28)
+		for m_i: int in range(mats.size()):
+			var mat: StandardMaterial3D = mats[m_i]
+			MeshBuilder.set_hover_emission(mat, is_hov, "#66522e", 0.55 if m_i == 0 else 0.28)
 
 	for guide_id: String in _slot_guide_meshes.keys():
 		var is_g: bool = (hov_id == guide_id)

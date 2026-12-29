@@ -219,18 +219,30 @@ static func get_item_svg_icon(def_id: String, main_hex: String, accent_hex: Stri
 		return _icon_cache[key]
 
 	var svg_str: String
-	if def_id.contains("water") or def_id.contains("bottle"):
+	if def_id.contains("water") or def_id.contains("bottle") or def_id.contains("alcohol") or def_id.contains("vial") or def_id.contains("electrolyte"):
 		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
 			+ '<rect x="14" y="3" width="8" height="4" rx="1.5" fill="%s"/>' % accent_hex \
 			+ '<path d="M15 7h6l2.5 5v18a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3V12L15 7z" fill="%s" stroke="#ffffff55" stroke-width="1"/>' % main_hex \
 			+ '<rect x="12.5" y="16" width="11" height="8" fill="#efe7d6"/>' \
 			+ '<rect x="12.5" y="16" width="11" height="2" fill="%s"/>' % accent_hex \
 			+ '<rect x="12.5" y="22" width="11" height="2" fill="%s"/></svg>' % accent_hex
-	elif def_id.contains("noodle"):
+	elif def_id.contains("tape") or def_id.contains("wire"):
+		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
+			+ '<circle cx="18" cy="18" r="12" fill="%s" stroke="#ffffff44" stroke-width="1.2"/>' % main_hex \
+			+ '<circle cx="18" cy="18" r="6" fill="#18181b" stroke="%s" stroke-width="2.4"/></svg>' % accent_hex
+	elif def_id.contains("note") or def_id.contains("ledger") or def_id.contains("log"):
+		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
+			+ '<path d="M9 5h14l5 5v21H9V5z" fill="%s" stroke="#00000044" stroke-width="1"/>' % main_hex \
+			+ '<path d="M12 14h12M12 18h12M12 22h8" stroke="#524b3e" stroke-width="1.5" stroke-linecap="round"/>' \
+			+ '<circle cx="23" cy="25" r="2.8" fill="%s"/></svg>' % accent_hex
+	elif def_id.contains("hammer") or def_id.contains("crowbar") or def_id.contains("hacksaw") or def_id.contains("plank") or def_id.contains("flashlight"):
+		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
+			+ '<path d="M9 27L23 11" stroke="%s" stroke-width="4.2" stroke-linecap="round"/>' % main_hex \
+			+ '<rect x="19" y="7" width="10" height="6" rx="1.5" fill="%s"/></svg>' % accent_hex
+	elif def_id.contains("noodle") or def_id.contains("biscuit") or def_id.contains("battery") or def_id.contains("nail") or def_id.contains("box") or def_id.contains("blister"):
 		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
 			+ '<rect x="6" y="8" width="24" height="20" rx="3" fill="%s" stroke="#ffffff44" stroke-width="1"/>' % main_hex \
-			+ '<circle cx="18" cy="18" r="6" fill="%s"/>' % accent_hex \
-			+ '<path d="M14 18c1.5-2 3.5 2 5 0s2-1 3 0" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round"/></svg>' % main_hex
+			+ '<rect x="6" y="13" width="24" height="6" fill="%s"/></svg>' % accent_hex
 	else:
 		svg_str = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 36 36">' % [size, size] \
 			+ '<rect x="9.5" y="8" width="17" height="19" rx="2" fill="%s" stroke="#ffffff44" stroke-width="1"/>' % main_hex \
@@ -279,3 +291,7 @@ static func prewarm_all(game_state: GameState) -> void:
 			var ci: Dictionary = ci_var
 			get_item_svg_icon(str(ci.get("defId", "")), str(ci.get("color", "#b55239")), str(ci.get("accentColor", "#dfd0b0")), 32)
 			get_item_svg_icon(str(ci.get("defId", "")), str(ci.get("color", "#b55239")), str(ci.get("accentColor", "#dfd0b0")), 28)
+
+	for cat_id: String in game_state.catalog.keys():
+		var cdef: Dictionary = game_state.catalog[cat_id]
+		get_item_svg_icon(cat_id, str(cdef.get("color", "#b55239")), str(cdef.get("accentColor", "#dfd0b0")), 32)

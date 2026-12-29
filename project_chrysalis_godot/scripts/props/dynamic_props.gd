@@ -14,6 +14,10 @@ func setup(game_state: GameState) -> void:
 	state.hovered_target_changed.connect(_on_hovered_changed)
 
 
+func spawn_custom_prop(item_def: Dictionary, world_transform: Transform3D) -> void:
+	_spawn_dynamic_prop(item_def, true, world_transform)
+
+
 func _physics_process(_delta: float) -> void:
 	if state == null:
 		return
@@ -52,7 +56,7 @@ func _physics_process(_delta: float) -> void:
 		rb.angular_velocity = rb.angular_velocity * 0.7
 
 
-func _spawn_dynamic_prop(item: Dictionary) -> void:
+func _spawn_dynamic_prop(item: Dictionary, use_world_xform: bool = false, world_xform: Transform3D = Transform3D.IDENTITY) -> void:
 	var prop_id: String = str(item.get("id", ""))
 	var prop_name: String = str(item.get("name", "Vật phẩm"))
 	var shape: String = str(item.get("shape", "carton_box"))
@@ -64,8 +68,12 @@ func _spawn_dynamic_prop(item: Dictionary) -> void:
 	var d: float = float(dims[2])
 
 	var rb := RigidBody3D.new()
-	rb.position = Vector3(float(init_pos[0]), float(init_pos[1]), float(init_pos[2]))
-	rb.rotation = Vector3(float(init_rot[0]), float(init_rot[1]), float(init_rot[2]))
+	if use_world_xform:
+		rb.top_level = true
+		rb.transform = world_xform
+	else:
+		rb.position = Vector3(float(init_pos[0]), float(init_pos[1]), float(init_pos[2]))
+		rb.rotation = Vector3(float(init_rot[0]), float(init_rot[1]), float(init_rot[2]))
 	rb.mass = float(item.get("mass", 2.0))
 	rb.linear_damp = 0.65
 	rb.angular_damp = 0.8

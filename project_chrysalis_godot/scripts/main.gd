@@ -15,66 +15,75 @@ func _ready() -> void:
 	audio_sys.name = "ProceduralAudio"
 	add_child(audio_sys)
 
-	# 2. World Environment, Lights & 30x30m Concrete Arena
-	var arena := ArenaAndLighting.new()
-	arena.name = "ArenaAndLighting"
-	add_child(arena)
-	arena.setup(game_state)
+	# 2. Quy hoạch Khu Đất Lớn 160x160m, Đường Nhựa 8m, Vỉa Hè 2.5m & 6 Ô Đất (0% Z-fighting)
+	var district := DistrictGrid.new()
+	district.name = "DistrictGrid"
+	add_child(district)
+	district.setup(game_state)
 
-	# 3. Player Controller (CharacterBody3D + Camera A/B + Flashlight + Raycast)
+	# 3. LOT_A1: Công trình PHÒNG GYM (chứa toàn bộ prop tương tác Test Gym trên sàn y = 0.12)
+	var gym := GymBuilding.new()
+	gym.name = "GymBuilding"
+	add_child(gym)
+	district.place_building_on_lot("LOT_A1", gym, 12.0)
+	var dyn_group: DynamicPropsGroup = gym.setup(game_state)
+
+	# 4. LOT_A2: Tiệm Tạp Hóa Bạch Dương — Số 14 (Port 1:1 từ bản Web: ngoại thất, nội thất, cơ chế & 59 Slot 3D)
+	var grocery := GroceryStoreBuilding.new()
+	grocery.name = "GroceryStore"
+	add_child(grocery)
+	district.place_building_on_lot("LOT_A2", grocery, 12.0)
+	grocery.setup(game_state, dyn_group)
+
+	# 5. LOT_A3: Hiệu Thuốc Tây Bạch Dương — Số 22 (Chuẩn BuildingForge 0% chồng khối, 67 Slot 3D & 2 Rương kho)
+	var pharmacy := PharmacyStoreBuilding.new()
+	pharmacy.name = "PharmacyStore"
+	add_child(pharmacy)
+	district.place_building_on_lot("LOT_A3", pharmacy, 12.0)
+	pharmacy.setup(game_state)
+
+	# 6. LOT_B1: Tiệm VLXD & Kim Khí Minh Tâm — Số 18 (Đối diện qua đường, 64 Slot 3D, bảng công tắc 3 nút & 2 Rương kho)
+	var hardware := HardwareStoreBuilding.new()
+	hardware.name = "HardwareStore"
+	add_child(hardware)
+	district.place_building_on_lot("LOT_B1", hardware, 13.0)
+	hardware.setup(game_state)
+
+	# 7. LOT_B2: Trạm Xăng Dầu & Tiện Ích 24H Bạch Dương (Mái che + 4 Trụ bơm phía đường, Nhà điều hành phía sau)
+	var gas_station := GasStationBuilding.new()
+	gas_station.name = "GasStation"
+	add_child(gas_station)
+	district.place_building_on_lot("LOT_B2", gas_station, 13.6)
+	gas_station.setup(game_state, dyn_group)
+
+	# 5. Player Controller đặt trên vỉa hè phía trước giữa LOT_A1 và LOT_A2, nhìn thấy cả 2 công trình
+	var spawn_pos: Vector3 = district.get_player_spawn()
 	var player := PlayerController.new()
 	player.name = "PlayerController"
 	add_child(player)
-	player.setup(game_state, audio_sys, Vector3(0.0, 0.05, 5.2))
+	player.setup(game_state, audio_sys, spawn_pos)
 
-	# 4. 6 Cụm Prop Test Gym (Stylized Matte + Shape Layering)
-	var chest := StorageChestProp.new()
-	chest.name = "StorageChest"
-	add_child(chest)
-	chest.setup(game_state, "chest_test_gym_01", Vector3(2.5, 0.0, 3.0))
-
-	var door_cab := DoorAndCabinetProp.new()
-	door_cab.name = "DoorAndCabinet"
-	add_child(door_cab)
-	door_cab.setup(game_state)
-
-	var shelf := ShelfAndStorablesProp.new()
-	shelf.name = "ShelfAndStorables"
-	add_child(shelf)
-	shelf.setup(game_state)
-
-	var clues := CluesAndDevicesProp.new()
-	clues.name = "CluesAndDevices"
-	add_child(clues)
-	clues.setup(game_state)
-
-	var dynamic_props := DynamicPropsGroup.new()
-	dynamic_props.name = "DynamicPropsGroup"
-	add_child(dynamic_props)
-	dynamic_props.setup(game_state)
-
-	# 5. Stress Test Spawner (MultiMesh 28 kệ + 224 đồ + 4 tường + 12 thùng vật lý)
+	# 6. Stress Test Spawner (MultiMesh 28 kệ + 224 đồ trên các ô đất trống đối diện đường khi bật)
 	var stress := StressTestSpawner.new()
 	stress.name = "StressTestSpawner"
 	add_child(stress)
 	stress.setup(game_state)
 
-	# 6. UI / HUD / Modals + Pre-cache toàn bộ SVG icon & StyleBox UI
+	# 7. UI / HUD / Modals + Pre-cache toàn bộ SVG icon & StyleBox UI
 	UiTheme.prewarm_all(game_state)
 	var hud := HudAndModals.new()
 	hud.name = "HudAndModals"
 	add_child(hud)
 	hud.setup(game_state, audio_sys)
 
-	# 7. Pre-warm Shader Vulkan trong 2 frame đầu để tránh khựng lần đầu bấm [E] nhặt đồ
-	_prewarm_shaders()
+	# 8. Pre-warm Shader Vulkan ngay trước camera spawn trong 2 frame đầu
+	_prewarm_shaders(spawn_pos)
 
 
-func _prewarm_shaders() -> void:
+func _prewarm_shaders(spawn_pos: Vector3) -> void:
 	var prewarm_root := Node3D.new()
 	prewarm_root.name = "ShaderPrewarm"
-	# Đặt ngay trước mặt camera spawn (0, 1.56, 5.2 hướng -Z) với scale siêu nhỏ 0.001
-	prewarm_root.position = Vector3(0.0, 1.56, 4.2)
+	prewarm_root.position = spawn_pos + Vector3(0.0, 1.45, -1.0)
 	prewarm_root.scale = Vector3(0.001, 0.001, 0.001)
 	add_child(prewarm_root)
 
@@ -82,11 +91,13 @@ func _prewarm_shaders() -> void:
 	var mat_snap_hover: StandardMaterial3D = MeshBuilder.get_material("#fbbf24", 0.85, 0.0, "", "#fbbf24", 0.55, 0.48)
 	var mat_hover_opaque: StandardMaterial3D = MeshBuilder.get_material("#b55239", 0.82, 0.0, "", "#66522e", 0.55, 1.0)
 	var mat_metal_hover: StandardMaterial3D = MeshBuilder.get_material("#464d54", 0.56, 0.50, "metal", "#5c4626", 0.52, 1.0)
+	var mat_store_glass: StandardMaterial3D = BuildingForge.get_matte_mat("#9dc3d4", 0.22, 0.05, "", 0.26)
 
 	MeshBuilder.add_box(prewarm_root, Vector3(0.18, 0.16, 0.18), Vector3(-0.3, 0.0, 0.0), mat_snap_idle, false)
 	MeshBuilder.add_box(prewarm_root, Vector3(0.18, 0.16, 0.18), Vector3(0.0, 0.0, 0.0), mat_snap_hover, false)
 	MeshBuilder.add_cylinder(prewarm_root, 0.074, 0.074, 0.168, Vector3(0.3, 0.0, 0.0), mat_hover_opaque, 14, false)
 	MeshBuilder.add_box(prewarm_root, Vector3(0.1, 0.1, 0.1), Vector3(0.6, 0.0, 0.0), mat_metal_hover, false)
+	MeshBuilder.add_box(prewarm_root, Vector3(0.1, 0.1, 0.05), Vector3(-0.6, 0.0, 0.0), mat_store_glass, false)
 
 	await get_tree().process_frame
 	await get_tree().process_frame

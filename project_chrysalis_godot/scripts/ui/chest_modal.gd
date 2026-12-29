@@ -4,6 +4,7 @@ extends Control
 var state: GameState
 var audio: ProceduralAudio
 
+var _title_lbl: Label
 var _count_lbl: Label
 var _chest_sub_lbl: Label
 var _bag_sub_lbl: Label
@@ -78,7 +79,8 @@ func _build_ui() -> void:
 	title_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_vb.add_theme_constant_override("separation", 1)
 	hdr.add_child(title_vb)
-	title_vb.add_child(UiTheme.make_label("Rương Chứa Đồ Tiếp Tế", 15, UiTheme.TEXT_PRIMARY, true, false))
+	_title_lbl = UiTheme.make_label("Rương Chứa Đồ Tiếp Tế", 15, UiTheme.TEXT_PRIMARY, true, false)
+	title_vb.add_child(_title_lbl)
 	_count_lbl = UiTheme.make_label("0/12 ô", 11, UiTheme.TEXT_SECONDARY, false, true)
 	title_vb.add_child(_count_lbl)
 
@@ -262,6 +264,7 @@ func _populate() -> void:
 	var items: Array = chest.get("items", [])
 	var max_slots: int = int(chest.get("maxSlots", 12))
 
+	_title_lbl.text = str(chest.get("title", "Rương Chứa Đồ Tiếp Tế"))
 	_count_lbl.text = "%d/%d ô" % [items.size(), max_slots]
 	_chest_sub_lbl.text = "%d/%d" % [items.size(), max_slots]
 

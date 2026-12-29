@@ -51,9 +51,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var dt := minf(delta, 0.05)
 
-	# Tự nhận diện phía người chơi đứng để đẩy mở 2 chiều ra xa người chơi
-	if state.door_open and not _prev_door_open:
-		var dz_player := state.player_position.z - _door_z
+	# Tự nhận diện phía người chơi đứng theo tọa độ thế giới để đẩy mở 2 chiều ra xa người chơi
+	if state.door_open and not _prev_door_open and _door_body != null:
+		var dz_player: float = (state.player_position - _door_body.global_position).dot(_door_body.global_transform.basis.z)
 		_active_door_sign = 1.0 if (absf(dz_player) <= 0.04 or dz_player >= 0.0) else -1.0
 	_prev_door_open = state.door_open
 
@@ -309,11 +309,10 @@ func _rebuild_drawer_items() -> void:
 			has_item = true
 			var inst_id: String = str(inst["instanceId"])
 			var item_node := Node3D.new()
-			item_node.position = Vector3(-0.12, 0.01, 0.08)
+			item_node.position = Vector3(-0.12, -0.07, 0.08)
 			_drawer_items_root.add_child(item_node)
-			var mats: Dictionary = MeshBuilder.build_tin_can_visual(item_node, str(inst["color"]), str(inst["accentColor"]), false)
-			_drawer_item_mats[inst_id] = [mats["body_mat"], mats["label_mat"]]
-			MeshBuilder.add_interact_area(item_node, Vector3(0.22, 0.24, 0.22), Vector3.ZERO, {
+			_drawer_item_mats[inst_id] = SlotItemVisuals.build_item_visual(item_node, inst)
+			MeshBuilder.add_interact_area(item_node, Vector3(0.22, 0.24, 0.22), Vector3(0.0, 0.08, 0.0), {
 				"id": inst_id,
 				"label": str(inst["name"]),
 				"actionHint": "Nhấn [E] để lấy \"%s\" vào hành trang" % str(inst["name"]),
@@ -381,8 +380,9 @@ func _on_hovered_changed(target: Dictionary) -> void:
 	for inst_id: String in _drawer_item_mats.keys():
 		var is_item: bool = (hov_id == inst_id)
 		var mats: Array = _drawer_item_mats[inst_id]
-		MeshBuilder.set_hover_emission(mats[0], is_item, "#66522e", 0.55)
-		MeshBuilder.set_hover_emission(mats[1], is_item, "#66522e", 0.28)
+		for m_i: int in range(mats.size()):
+			var mat: StandardMaterial3D = mats[m_i]
+			MeshBuilder.set_hover_emission(mat, is_item, "#66522e", 0.55 if m_i == 0 else 0.28)
 
 	if _drawer_slot_mesh != null and is_instance_valid(_drawer_slot_mesh):
 		var is_slot: bool = (hov_id == "drawer_snap_slot_01")

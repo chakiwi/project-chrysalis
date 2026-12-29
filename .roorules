@@ -1,0 +1,21 @@
+# Project Chrysalis — Workspace Rules (Godot 4.8 + Web Blueprint)
+
+## Phạm vi thư mục
+- `project_chrysalis_web/`: **CHỈ ĐỌC** để tham chiếu thiết kế, logic, layout và dữ liệu. Tuyệt đối không sửa, xóa hay tạo file mới trong thư mục này trừ khi được yêu cầu rõ.
+- `project_chrysalis_godot/`: Nơi làm việc chính (Code-First: ưu tiên `.gd` + `.json`, giữ `scenes/*.tscn` tối giản; đồng bộ quy chuẩn với `project_chrysalis_godot/.agent/rules/godot_standards.md`).
+- Khi làm task **Xưởng đúc Asset**: chỉ tạo/sửa file trong `project_chrysalis_godot/scripts/assets/` và `scenes/asset_showcase.tscn`, không đụng `main.gd`, `scripts/core/`, `scripts/player/`, `scripts/ui/`.
+
+## Chuẩn GDScript (Godot 4.8)
+- Thụt lề **100% bằng Tab** (cấm trộn Space).
+- **Cấm dùng `:=`** với giá trị kiểu `Variant` (dữ liệu từ `Dictionary`, `Array`, JSON, hoặc biến vòng lặp untyped); luôn khai báo kiểu tường minh.
+- **Cấm dùng API Godot 3** (`Spatial`, `KinematicBody`, `SpatialMaterial`, `move_and_slide(vec)`, `instance()`, v.v.).
+- Giữ mỗi file `.gd` <= 420 dòng (riêng file trong `scripts/assets/` <= 380 dòng).
+
+## Đồ họa Stylized Matte & Hiệu năng iGPU
+- PBR bề mặt lì: phi kim `roughness 0.75–0.94, metallic 0.0–0.06`; kim loại xước `roughness 0.50–0.78, metallic 0.32–0.58`; cấm `OmniLight3D` bật `shadow_enabled = true`.
+- UI: cache sẵn `StyleBoxFlat`, `SystemFont`, icon SVG; không cấp phát mới hay gọi `queue_redraw()` liên tục trong `_process()`.
+- 3D/Asset: tắt `cast_shadow` cho khối snap preview; trong `scripts/assets/` mỗi prop gộp thành **1 `ArrayMesh` duy nhất** bằng `SurfaceTool` (gốc đáy `(0, 0, 0)`, vật liệu Stylized Matte có cache) để tương thích `MultiMeshInstance3D`.
+
+## Kiểm tra & An toàn
+- Sau khi sửa code Godot, ưu tiên chạy kiểm tra biên dịch bằng Godot 4.8 CLI (`--headless --path "project_chrysalis_godot" --quit`) nếu có sẵn đường dẫn để bắt sạch `Parse error` / `SCRIPT ERROR`.
+- Tuyệt đối không đọc, ghi, hardcode hay commit `.env`, API key hoặc thư mục `.godot/`.

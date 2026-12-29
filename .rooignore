@@ -1,5 +1,10 @@
+project_chrysalis_godot/.godot/
+project_chrysalis_godot/builds/
+project_chrysalis_godot/export/
+project_chrysalis_web/node_modules/
+project_chrysalis_web/dist/
+.git/
 .env
 .env.*
-node_modules/
-dist/
-*.log
+*api_key*
+*secret*

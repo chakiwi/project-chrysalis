@@ -1,0 +1,17 @@
+.godot/
+builds/
+export/
+*.exe
+*.pck
+*.console.exe
+*.apk
+export_presets.cfg
+*.translation
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.env
+.env.*
+*api_key*
+*secret*

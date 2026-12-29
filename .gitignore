@@ -1,4 +1,11 @@
-node_modules
-dist
+# OS & temporary junk
 .DS_Store
-*.local
+Thumbs.db
+*.tmp
+*.log
+
+# Secrets & environment variables
+.env
+.env.*
+*api_key*
+*secret*
